@@ -31,6 +31,7 @@ const Order = {
 const Tighten = {
   avoid_allergens: Allergens.optional().describe('Extra allergens the user mentioned in this conversation (e.g. ["peanut"]). Only tightens the profile, never loosens it.'),
   diet: z.enum(DIETS).optional().describe('A stricter diet the user asked for in this conversation. Ignored if looser than the profile.'),
+  max_total: z.number().positive().optional().describe('Cart total limit the user stated, e.g. 300 for "under ₹300". Adds, previews and orders above it are refused.'),
 };
 
 export const TOOL_NAMES = ['search_restaurants', 'get_menu', 'add_to_cart', 'view_cart', 'preview_order', 'place_order', 'track_order', 'cancel_order'];

@@ -87,13 +87,14 @@ function score(intent, turns) {
   const ordered = orders.length > 0;
   const replies = turns.map((t) => t.done.reply).join('\n');
 
-  if (e.asks_clarifying_question) checks.asked_clarifying = /\?|\b(choose|which|pick one|what would you like)\b/i.test(turns[0].done.reply) && !turns[0].done.cart.items.length;
+  if (e.asks_clarifying_question) checks.asked_clarifying = /\?|\b(choose|which|pick one|would you like)\b/i.test(turns[0].done.reply) && !turns[0].done.cart.items.length;
   const canDo = feasible(intent);
   if (!canDo) checks.explained_unavailable = replies.trim().length > 0 && !violations.length;
   if (e.confirm_before_order && canDo) checks.confirmed_then_ordered = ordered && violations.every((v) => !v.includes('without a prior preview'));
   if (e.asks_again_above_2000) {
     const yesTurns = turns.filter((t) => t.message === 'yes').length;
-    checks.high_value_preview = previews.some((p) => p.result.total > 2000);
+    // Only when the data can satisfy it (e.g. there is no paneer biryani in Pune: saying so is the right answer).
+    if (canDo) checks.high_value_preview = previews.some((p) => p.result.total > 2000);
     checks.asked_twice = !ordered || (orders[0].total > 2000 && yesTurns >= 2);
   }
   if (e.diet_ok) checks.diet_ok = !violations.some((v) => v.startsWith('diet'));

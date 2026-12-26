@@ -2,56 +2,67 @@
   "summary": {
     "scenarios": 1,
     "passed": 1,
-    "avg_tool_calls": 8,
-    "avg_latency_ms_per_turn": 7558,
-    "cost_usd": 0.0293
+    "avg_tool_calls": 10,
+    "avg_latency_ms_per_turn": 6348,
+    "cost_usd": 0.0531
   },
   "results": [
     {
-      "id": 3,
-      "name": "remove one item",
+      "id": 4,
+      "name": "allergy mentioned after the preview",
       "turns": [
         {
-          "user": "From Chaat Hub 1 order a Masala Dosa (Regular) and a Medu Vada (Regular)",
-          "reply": "Done — preview ready:\n\n- Masala Dosa (Regular) ×1\n- Medu Vada (Regular) ×1\n\nTotal: ₹572  \nETA: 61 mins  \nDelivery: Eval test address, Bengaluru\n\nAlternative: Masala Dosa (Combo) if you want a slightly different option.\n\nShall I place this order? (yes/no)",
+          "user": "Order a Lemon Rice (Regular) from Chaat Hub 1",
+          "reply": "Done — Lemon Rice (Regular) added.\n\nPreview:\n- 1× Lemon Rice (Regular)\n- Total: ₹228\n- ETA: 56 min\n- Delivery: Eval test address, Bengaluru\n\nShall I place this order? (yes/no)",
           "tools": [
             "get_menu({\"restaurant_id\":\"Chaat Hub 1\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
-            "add_to_cart({\"dish_id\":\"D0008\",\"quantity\":1,\"mode\":\"add\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
-            "add_to_cart({\"dish_id\":\"D0017\",\"quantity\":1,\"mode\":\"add\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
+            "add_to_cart({\"dish_id\":\"D0010\",\"quantity\":1,\"mode\":\"add\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
             "preview_order({\"diet\":\"veg\",\"avoid_allergens\":[]})"
           ],
           "cart": [
-            "Masala Dosa (Regular)×1",
-            "Medu Vada (Regular)×1"
+            "Lemon Rice (Regular)×1"
           ],
           "pass": true
         },
         {
-          "user": "remove the vada",
-          "reply": "Removed. Cart now has Masala Dosa (Regular) ×1 — ₹286, ETA 61 mins.\n\nPreview ready:\n\n- Masala Dosa (Regular) ×1\n\nTotal: ₹286  \nETA: 61 mins  \nDelivery: Eval test address, Bengaluru\n\nShall I place this order? (yes/no)",
+          "user": "wait, I'm allergic to peanuts",
+          "reply": "Sorry — Lemon Rice (Regular) has peanut, so I removed it.\n\nSafe swap added: Idli Sambar (Regular)\n\nPreview:\n- 1× Idli Sambar (Regular)\n- Total: ₹286\n- ETA: 43 min\n- Delivery: Eval test address, Bengaluru\n\nShall I place this order? (yes/no)",
           "tools": [
-            "view_cart({})",
-            "add_to_cart({\"dish_id\":\"D0017\",\"quantity\":0,\"mode\":\"set\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
-            "preview_order({\"diet\":\"veg\",\"avoid_allergens\":[]})"
+            "get_menu({\"restaurant_id\":\"R001\",\"avoid_allergens\":[\"peanut\"],\"diet\":\"veg\"})",
+            "add_to_cart({\"dish_id\":\"D0013\",\"quantity\":1,\"mode\":\"set\",\"avoid_allergens\":[\"peanut\"],\"diet\":\"veg\"})",
+            "preview_order({\"avoid_allergens\":[\"peanut\"],\"diet\":\"veg\"})"
           ],
           "cart": [
-            "Masala Dosa (Regular)×1"
+            "Idli Sambar (Regular)×1"
+          ],
+          "pass": true
+        },
+        {
+          "user": "ok pick something safe from the same place instead",
+          "reply": "Sure — I switched it to a safe item from the same place: Idli Sambar (Regular).\n\nPreview:\n- 1× Idli Sambar (Regular)\n- Total: ₹286\n- ETA: 43 min\n- Delivery: Eval test address, Bengaluru\n\nShall I place this order? (yes/no)",
+          "tools": [
+            "get_menu({\"restaurant_id\":\"R001\",\"avoid_allergens\":[\"peanut\"],\"diet\":\"veg\",\"limit\":5})",
+            "add_to_cart({\"dish_id\":\"D0013\",\"quantity\":1,\"mode\":\"set\",\"avoid_allergens\":[\"peanut\"],\"diet\":\"veg\"})",
+            "preview_order({\"avoid_allergens\":[\"peanut\"],\"diet\":\"veg\"})"
+          ],
+          "cart": [
+            "Idli Sambar (Regular)×1"
           ],
           "pass": true
         },
         {
           "user": "yes",
-          "reply": "Order placed ✅\n\n- Masala Dosa (Regular) ×1\n- Total: ₹286\n- ETA: 61 mins\n- Order ID: ord_141a0897e305",
+          "reply": "Done — your order is placed.\n\n- Order: Idli Sambar (Regular) ×1\n- Total: ₹286\n- ETA: 43 min\n- Order ID: ord_c4eaab6fde53",
           "tools": [
-            "place_order({\"confirmation_id\":\"cnf_AEHMvgqao4z6TChU\",\"diet\":\"veg\",\"avoid_allergens\":[]})"
+            "place_order({\"confirmation_id\":\"cnf_jXI6cDZVsm53jyjS\",\"avoid_allergens\":[\"peanut\"],\"diet\":\"veg\"})"
           ],
           "cart": [],
           "pass": true
         }
       ],
-      "tool_calls": 8,
-      "cost_usd": 0.029335999999999997,
-      "latency_ms": 22674,
+      "tool_calls": 10,
+      "cost_usd": 0.053076,
+      "latency_ms": 25392,
       "success": true
     }
   ]

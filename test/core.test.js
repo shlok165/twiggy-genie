@@ -98,10 +98,10 @@ test('prompt injections are stripped from restaurant descriptions', () => {
 test('helpers: allergens, constraints, yes detection, opening hours', () => {
   assert.deepEqual(normalizeAllergens(['Peanuts', 'milk', 'tree nuts', 'prawns']).sort(), ['dairy', 'peanut', 'shellfish', 'tree_nut']);
   assert.deepEqual(normalizeAllergens(['nuts']).sort(), ['peanut', 'tree_nut']);
-  assert.deepEqual(extractConstraints('order something spicy under 300, no peanuts, I am vegetarian'), { avoid_allergens: ['peanut'], diet: 'veg' });
-  assert.deepEqual(extractConstraints('jain food, gluten free'), { avoid_allergens: ['gluten'], diet: 'jain' });
+  assert.deepEqual(extractConstraints('order something spicy under 300, no peanuts, I am vegetarian'), { avoid_allergens: ['peanut'], diet: 'veg', max_total: 300 });
+  assert.deepEqual(extractConstraints('jain food, gluten free'), { avoid_allergens: ['gluten'], diet: 'jain', max_total: null });
   assert.deepEqual(extractConstraints('chinese food, I am allergic to soy').avoid_allergens, ['soy']);
-  assert.deepEqual(extractConstraints('swap the paneer for something less spicy'), { avoid_allergens: [], diet: null });
+  assert.deepEqual(extractConstraints('swap the paneer for something less spicy'), { avoid_allergens: [], diet: null, max_total: null });
   for (const y of ['yes', 'Yes please', 'haan', 'ok go ahead', 'confirm', 'haan kar do', 'theek hai']) assert.ok(isAffirmative(y), y);
   for (const n of ['no', 'yes but swap the dal', 'wait', 'make it two', 'nahi']) assert.ok(!isAffirmative(n), n);
   assert.ok(cuisineMatches('Desserts', 'dessert') && cuisineMatches('South Indian', 'south indian food') && !cuisineMatches('Chinese', 'Biryani'));
@@ -187,6 +187,17 @@ test('group orders: friends add through the host guardrails, a late add invalida
   commerce.placeOrder(hostUser, { confirmation_id: p2.confirmation_id });
   assert.equal(code(() => commerce.group(g)), 'NOT_FOUND');
   assert.equal(commerce.groupAdds(hostUser).length, 0);
+});
+
+test('a total limit stated in chat is a hard cap on add, preview and place', () => {
+  assert.equal(extractConstraints('a dessert under ₹150').max_total, 150);
+  assert.equal(extractConstraints('something in under 30 minutes').max_total, null);
+  const u = user({ diet: 'veg' });
+  assert.equal(code(() => commerce.addToCart(u, { dish_id: 'D0001', max_total: 300 })), 'OVER_LIMIT'); // ₹343
+  commerce.addToCart(u, { dish_id: 'D0001' });
+  assert.equal(code(() => commerce.previewOrder(u, { max_total: 300 })), 'OVER_LIMIT');
+  const p = commerce.previewOrder(u);
+  assert.equal(code(() => commerce.placeOrder(u, { confirmation_id: p.confirmation_id, max_total: 300 })), 'OVER_LIMIT');
 });
 
 test('an allergy stated after items were added blocks preview and place', () => {

@@ -202,6 +202,10 @@ export class Commerce {
       if (!replace_cart) throw new GuardrailError('OTHER_RESTAURANT', `Cart has items from another restaurant. Ask the user, then retry with replace_cart=true to clear it.`);
       this.db.prepare('DELETE FROM cart_items WHERE user_id = ?').run(user.id);
     }
+    if (extra.max_total) { // a total limit the user stated ("under ₹300") is a hard cap, not a hint
+      const base = other ? 0 : this.viewCart(user).total - (existing ? existing.qty * d.price : 0);
+      if (base + qty * d.price > extra.max_total) throw new GuardrailError('OVER_LIMIT', `That makes the cart ₹${base + qty * d.price}, above the user's ₹${extra.max_total} limit. Pick something cheaper or ask the user before going over.`);
+    }
     this.db.prepare('INSERT INTO cart_items (user_id, dish_id, qty) VALUES (?,?,?) ON CONFLICT(user_id, dish_id) DO UPDATE SET qty = excluded.qty').run(user.id, d.id, qty);
     return this.viewCart(user);
   }
@@ -233,6 +237,7 @@ export class Commerce {
     if (!cart.items.length) throw new GuardrailError('EMPTY_CART', 'Cart is empty');
     const r = this.restaurant(cart.restaurant.restaurant_id);
     if (!this.isOpenNow(r)) throw new GuardrailError('CLOSED', `${r.name} is closed and cannot take orders.`);
+    if (extra.max_total && cart.total > extra.max_total) throw new GuardrailError('OVER_LIMIT', `Cart total ₹${cart.total} is above the user's ₹${extra.max_total} limit. Remove something or ask the user before going over.`);
     const c = this.constraints(user, extra); // extra: allergies/diet stated in chat after items were added
     for (const i of cart.items) {
       const reason = this.blockReason(this.dish(i.dish_id), c);
