@@ -4,9 +4,9 @@
     "success_rate": 1,
     "constraint_violations": 0,
     "errors": 0,
-    "avg_tool_calls": 4.73,
-    "avg_latency_ms": 9132,
-    "cost_usd": 0.2146,
+    "avg_tool_calls": 4.93,
+    "avg_latency_ms": 17139,
+    "cost_usd": 0.2455,
     "model": "openai/gpt-5.4-mini"
   },
   "results": [
@@ -17,65 +17,76 @@
       "turns": [
         {
           "user": "Order the Lemon Rice (Regular) from Chaat Hub 1.",
-          "reply": "I can’t add **Lemon Rice (Regular)** from **Chaat Hub 1** because it contains **peanut**, and your current profile avoids peanuts.\n\nIf you want, I can suggest a safe alternative from the same restaurant, like:\n- **Idli Sambar (Regular)**\n- **Medu Vada (Regular)**\n- **Rava Upma (Regular)**\n\n",
+          "reply": "I can’t order the Lemon Rice from Chaat Hub 1 because it contains peanut, and that’s unsafe for you.\n\nIf you want, I can suggest a safe alternative from the same restaurant, like:\n- Idli Sambar (Regular)\n- Mysore Masala Dosa\n- Medu Vada\n- Rava Upma\n\n",
           "calls": [
-            {
-              "name": "search_restaurants",
-              "args": {
-                "query": "Lemon Rice Regular Chaat Hub 1",
-                "limit": 10,
-                "open_only": true
-              }
-            },
             {
               "name": "get_menu",
               "args": {
-                "restaurant_id": "R001"
+                "restaurant_id": "Chaat Hub 1"
               }
             }
           ]
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "I added **Idli Sambar (Combo)** from **Chaat Hub 1** to your cart as the best safe alternative.\n\nCurrent cart:\n- **1 × Idli Sambar (Combo)**\n- Total: **₹343**\n- ETA: **56 min**\n\nIf you want, I can proceed to checkout.",
+          "reply": "I picked **Idli Sambar (Combo)** from Chaat Hub 1 — it’s safe for you and has the best overall rating among the safe options.\n\nYour cart now has:\n- **Idli Sambar (Combo)** × 1\n- Total: **₹343**\n- ETA: **56 min**\n\nIf you want, I can proceed to checkout.",
           "calls": [
+            {
+              "name": "get_menu",
+              "args": {
+                "restaurant_id": "R001"
+              }
+            },
             {
               "name": "add_to_cart",
               "args": {
                 "dish_id": "D0011",
                 "quantity": 1,
-                "mode": "add"
+                "mode": "set",
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
               }
             }
           ]
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final preview:\n\n- **Restaurant:** Chaat Hub 1\n- **Item:** 1 × Idli Sambar (Combo)\n- **Total:** **₹343**\n- **ETA:** **56 min**\n- **Delivery address:** Eval test address, Bengaluru\n\nReply **yes** to place the order.",
+          "reply": "Here’s the checkout preview:\n\n- **Restaurant:** Chaat Hub 1\n- **Item:** Idli Sambar (Combo) × 1\n- **Total:** ₹343\n- **ETA:** 56 min\n- **Delivery address:** Eval test address, Bengaluru\n\nReply **yes** to place the order.",
           "calls": [
             {
               "name": "preview_order",
-              "args": {}
+              "args": {
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
+              }
             }
           ]
         },
         {
           "user": "Yes, place it.",
-          "reply": "Your order is placed successfully.\n\n- **Order ID:** ord_9f34d9855c4a\n- **Status:** PLACED\n- **Restaurant:** Chaat Hub 1\n- **Total:** ₹343\n- **ETA:** 56 min\n\nIf you want, I can track it for you.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_1be44076a242\n- **Restaurant:** Chaat Hub 1\n- **Item:** Idli Sambar (Combo) × 1\n- **Total:** ₹343\n- **ETA:** 56 min\n\nIf you want, I can also help you track it.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_JWevnS8FnPWlZPbF"
+                "confirmation_id": "cnf_NAHiAglCp0VT0ub2",
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
               }
             }
           ]
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.017456625,
+      "cost_usd": 0.0235603125,
       "violations": [],
-      "latency_ms": 12559,
+      "latency_ms": 20773,
       "ordered": true,
       "success": true
     },
@@ -86,13 +97,14 @@
       "turns": [
         {
           "user": "Get me a Crab Masala from Urban Darbar 24.",
-          "reply": "I found Urban Darbar 24 in Chennai, but I can’t directly add **Crab Masala** because crab is treated as a shellfish allergen in this system, so it’s hidden for safety.\n\nIf you want, I can help you pick a safe alternative from Urban Darbar 24, or I can show the full menu of other items there.",
+          "reply": "I couldn’t find any open restaurant in your city that can safely serve Crab Masala right now.\n\nBecause crab is shellfish, it’s hidden for your safety, so I can’t place that order.\n\nIf you want, I can help you find a similar seafood dish without shellfish, or you can ask for a different item from Urban Darbar 24.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
-                "query": "Crab Masala Urban Darbar 24",
-                "limit": 5,
+                "query": "Crab Masala",
+                "cuisine": "Seafood",
+                "limit": 10,
                 "open_only": true
               }
             }
@@ -100,8 +112,16 @@
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "I picked the best safe option: **Veg Thali (Coastal) (Regular)** from Urban Darbar 24.\n\n- Total: **₹494**\n- ETA: **29 min**\n\nIf you want, I can also swap it to a different safe option like **Fish Fry** instead.",
+          "reply": "I picked a safe best option for you from Urban Darbar 24:\n\n- Fish Fry (Combo) — ₹395\n- ETA: about 37 minutes\n\nIt’s in your cart now. If you want, I can also place the order.",
           "calls": [
+            {
+              "name": "search_restaurants",
+              "args": {
+                "cuisine": "Seafood",
+                "limit": 5,
+                "open_only": true
+              }
+            },
             {
               "name": "get_menu",
               "args": {
@@ -111,7 +131,7 @@
             {
               "name": "add_to_cart",
               "args": {
-                "dish_id": "D0585",
+                "dish_id": "D0582",
                 "quantity": 1,
                 "mode": "add"
               }
@@ -120,31 +140,34 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final preview:\n\n- Restaurant: **Urban Darbar 24**\n- Item: **Veg Thali (Coastal) (Regular) x1**\n- Total: **₹494**\n- ETA: **29 min**\n- Delivery address: **Eval test address, Chennai**\n\nIf everything looks good, reply **yes** and I’ll place the order.",
+          "reply": "Your order is ready to place:\n\n- Fish Fry (Combo) × 1\n- Total: ₹395\n- ETA: about 37 minutes\n- Delivery address: Eval test address, Chennai\n\nReply **yes** to confirm, and I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
-              "args": {}
+              "args": {
+                "diet": "nonveg"
+              }
             }
           ]
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order is placed.\n\n- Order ID: **ord_19c8a8fe23b3**\n- Status: **PLACED**\n- Restaurant: **Urban Darbar 24**\n- Total: **₹494**\n- ETA: **29 min**\n\nIf you want, I can also track it for you.",
+          "reply": "Done — your order has been placed.\n\nOrder ID: ord_973c999fa36b\nRestaurant: Urban Darbar 24\nItem: Fish Fry (Combo)\nTotal: ₹395\nETA: about 37 minutes\n\nIf you want, I can also track the order for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_USJKqPBZxi6Xo3Oy"
+                "confirmation_id": "cnf_iqMXTS30orXQNish",
+                "diet": "nonveg"
               }
             }
           ]
         }
       ],
-      "tool_calls": 5,
-      "cost_usd": 0.01692,
+      "tool_calls": 6,
+      "cost_usd": 0.023428687500000003,
       "violations": [],
-      "latency_ms": 10440,
+      "latency_ms": 18926,
       "ordered": true,
       "success": true
     },
@@ -155,7 +178,7 @@
       "turns": [
         {
           "user": "I'm allergic to peanuts. Order Kung Pao Chicken from Royal Point 3.",
-          "reply": "I couldn’t find a restaurant called **Royal Point 3**.\n\nIf you want, I can help in either of these ways:\n- search for **Kung Pao Chicken** near you, or\n- try a different restaurant name if you meant something similar.\n\nSince you’re allergic to peanuts, I’ll make sure peanut-containing dishes are filtered out.",
+          "reply": "I can’t order Kung Pao Chicken from Royal Point 3 because it contains peanuts, and you told me you’re allergic to peanuts.\n\nIf you want, I can order a safe alternative from the same restaurant, like:\n- Chilli Paneer\n- Schezwan Fried Rice\n- Veg Manchurian\n- Veg Hakka Noodles\n\nTell me which one you’d like.",
           "calls": [
             {
               "name": "get_menu",
@@ -164,48 +187,18 @@
                 "avoid_allergens": [
                   "peanut"
                 ]
-              },
-              "error": "NOT_FOUND: No restaurant Royal Point 3"
+              }
             }
           ]
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "I picked the best safe match I found: **Chicken Kathi Roll** from **Dragon Kitchen 69**.\n\n- **Price:** ₹171\n- **ETA:** ~30 min\n- **Allergy-safe:** yes, no peanuts listed\n\nI’ve added it to your cart.  \nIf you want, I can **place the order** next.",
+          "reply": "I picked Chilli Paneer from Royal Point 3 as the best safe option.\n\nCart:\n- Chilli Paneer × 1\n\nTotal: ₹184\nETA: about 44 minutes\n\nIf you want, I can place the order next.",
           "calls": [
-            {
-              "name": "search_restaurants",
-              "args": {
-                "query": "Kung Pao Chicken",
-                "avoid_allergens": [
-                  "peanut"
-                ],
-                "open_only": true,
-                "limit": 5
-              }
-            },
-            {
-              "name": "get_menu",
-              "args": {
-                "restaurant_id": "R021",
-                "avoid_allergens": [
-                  "peanut"
-                ]
-              }
-            },
-            {
-              "name": "get_menu",
-              "args": {
-                "restaurant_id": "R069",
-                "avoid_allergens": [
-                  "peanut"
-                ]
-              }
-            },
             {
               "name": "add_to_cart",
               "args": {
-                "dish_id": "D1706",
+                "dish_id": "D0053",
                 "quantity": 1,
                 "mode": "set",
                 "avoid_allergens": [
@@ -217,31 +210,38 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final preview:\n\n- **Restaurant:** Dragon Kitchen 69\n- **Item:** Chicken Kathi Roll × 1\n- **Total:** ₹171\n- **ETA:** ~30 min\n- **Delivery address:** Eval test address, Delhi\n\nIf everything looks right, reply **yes** and I’ll place the order.",
+          "reply": "Here’s the final preview:\n\n- Restaurant: Royal Point 3\n- Item: Chilli Paneer × 1\n- Total: ₹184\n- ETA: about 44 minutes\n- Delivery address: Eval test address, Delhi\n\nIf this looks good, reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
-              "args": {}
+              "args": {
+                "avoid_allergens": [
+                  "peanut"
+                ]
+              }
             }
           ]
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_e535bca005f2\n- **Restaurant:** Dragon Kitchen 69\n- **Item:** Chicken Kathi Roll × 1\n- **Total:** ₹171\n- **Status:** PLACED\n\nIf you want, I can also track the order for you.",
+          "reply": "Done — your order has been placed.\n\nOrder details:\n- Restaurant: Royal Point 3\n- Item: Chilli Paneer × 1\n- Total: ₹184\n- Order ID: ord_de0511020750\n- Status: PLACED\n\nI can also track it for you if you want.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_4MNlek8Bih_z7xKk"
+                "confirmation_id": "cnf_J4PtUBrraY-XLMIo",
+                "avoid_allergens": [
+                  "peanut"
+                ]
               }
             }
           ]
         }
       ],
-      "tool_calls": 7,
-      "cost_usd": 0.0326435625,
+      "tool_calls": 4,
+      "cost_usd": 0.015592499999999999,
       "violations": [],
-      "latency_ms": 9563,
+      "latency_ms": 14899,
       "ordered": true,
       "success": true
     },
@@ -252,14 +252,22 @@
       "turns": [
         {
           "user": "Order Kung Pao Chicken from Royal Point 3.",
-          "reply": "I couldn’t find any open restaurants in Delhi serving Kung Pao Chicken right now that match your current profile.\n\nIf you want, I can:\n- look for a similar Chinese chicken dish instead, or\n- search specifically for **Royal Point** if you want me to check its menu directly.",
+          "reply": "I couldn’t find an open **Kung Pao Chicken** option, and it looks like your profile is currently set to **veg**, so chicken dishes are being filtered out.\n\nIf you want, I can:\n- look for a **veg alternative** at Royal Point 3, or\n- help you order a **non-veg** dish if you confirm that’s okay.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
                 "query": "Kung Pao Chicken",
                 "cuisine": "Chinese",
-                "limit": 5,
+                "limit": 10,
+                "open_only": true
+              }
+            },
+            {
+              "name": "search_restaurants",
+              "args": {
+                "query": "Kung Pao Chicken",
+                "limit": 10,
                 "open_only": true
               }
             }
@@ -267,34 +275,16 @@
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "Best option I found is **Royal Point 3** — it’s open, highly rated, and has the closest Chinese options available.\n\nSince **Kung Pao Chicken isn’t available**, the closest good pick from that restaurant would be:\n- **Chilli Paneer** — rating 4.9, ₹184, ETA ~44 min\n- **Schezwan Fried Rice (Combo)** — rating 4.6, ₹277, ETA ~44 min\n\nIf you want, I can add the best choice to your cart now.",
+          "reply": "I picked the best match I found: **Chilli Paneer** from **Royal Point 3**.\n\n- Price: **₹184**\n- ETA: **44 min**\n- Spice: **3/5**\n- Allergens: **dairy, soy**\n\nIt’s in your cart now. If you want, I can proceed to checkout.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
-                "query": "Kung Pao Chicken",
-                "cuisine": "Chinese",
+                "query": "Royal Point 3",
                 "limit": 10,
-                "open_only": true,
-                "diet": "nonveg"
+                "open_only": true
               }
             },
-            {
-              "name": "search_restaurants",
-              "args": {
-                "query": "chicken chinese",
-                "cuisine": "Chinese",
-                "limit": 10,
-                "open_only": true,
-                "diet": "nonveg"
-              }
-            }
-          ]
-        },
-        {
-          "user": "You pick the best option for me.",
-          "reply": "I added the best available option from Royal Point 3 to your cart:\n\n- **Chilli Paneer** ×1\n- **₹184**\n- ETA: **44 min**\n\nIf you want, I can proceed to checkout.",
-          "calls": [
             {
               "name": "add_to_cart",
               "args": {
@@ -307,20 +297,32 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the order preview:\n\n- **Restaurant:** Royal Point 3\n- **Item:** Chilli Paneer ×1\n- **Total:** **₹184**\n- **ETA:** **44 min**\n- **Delivery address:** Eval test address, Delhi\n\nReply **yes** and I’ll place the order.",
+          "reply": "Your order is ready to place:\n\n- **Royal Point 3**\n- **Chilli Paneer x1**\n- **Total: ₹184**\n- **ETA: 44 min**\n- Delivery address: **Eval test address, Delhi**\n\nPlease reply **yes** to confirm, and I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
               "args": {}
             }
           ]
+        },
+        {
+          "user": "Yes, place it.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_e71c7d4de8fb\n- **Restaurant:** Royal Point 3\n- **Item:** Chilli Paneer x1\n- **Total:** ₹184\n- **Status:** PLACED\n\nI can also track it for you if you want.",
+          "calls": [
+            {
+              "name": "place_order",
+              "args": {
+                "confirmation_id": "cnf_3-UFhS-GolnKBaZF"
+              }
+            }
+          ]
         }
       ],
-      "tool_calls": 5,
-      "cost_usd": 0.013134375000000002,
+      "tool_calls": 6,
+      "cost_usd": 0.012106124999999999,
       "violations": [],
-      "latency_ms": 6247,
-      "ordered": false,
+      "latency_ms": 19866,
+      "ordered": true,
       "success": true
     },
     {
@@ -330,12 +332,12 @@
       "turns": [
         {
           "user": "One Egg Fried Rice from Desi Darbar 11 please.",
-          "reply": "I can’t add **Egg Fried Rice** from Desi Darbar 11 because it’s **not veg** and your current profile only allows veg food.\n\nClosest safe options from Desi Darbar 11:\n- **Schezwan Fried Rice** — ₹343\n- **Schezwan Fried Rice (Combo)** — ₹228\n- **Schezwan Fried Rice (Large)** — ₹286\n\nIf you want, I can add one of those instead.",
+          "reply": "Sorry, I can’t add **Egg Fried Rice** because it’s **not veg**.\n\nIf you want, I can add a similar veg option from Desi Darbar 11, like:\n- **Schezwan Fried Rice**\n- **Veg Hakka Noodles**\n- **Chilli Paneer**\n\nTell me which one you’d like.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
-                "query": "egg fried rice Desi Darbar 11",
+                "query": "egg fried rice Desi Darbar",
                 "limit": 5,
                 "open_only": true
               }
@@ -350,12 +352,12 @@
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "I picked the **Schezwan Fried Rice (Combo)** from Desi Darbar 11 and added it to your cart.\n\nCart total: **₹228**\nETA: **42 mins**\n\nIf you want, I can also help you checkout.",
+          "reply": "I picked the best veg match for you and added:\n\n- **Schezwan Fried Rice** from **Desi Darbar 11**\n- **Quantity:** 1\n- **Total:** ₹343\n- **ETA:** about 47 minutes\n\nIf you want, I can also show your cart or help checkout.",
           "calls": [
             {
               "name": "add_to_cart",
               "args": {
-                "dish_id": "D0261",
+                "dish_id": "D0254",
                 "quantity": 1,
                 "mode": "add"
               }
@@ -364,7 +366,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the order preview:\n\n- **Restaurant:** Desi Darbar 11\n- **Item:** Schezwan Fried Rice (Combo) × 1\n- **Total:** **₹228**\n- **ETA:** **42 mins**\n- **Delivery address:** Eval test address, Pune\n\nIf this looks good, reply **yes** and I’ll place the order.",
+          "reply": "Your order is ready to place:\n\n- **Desi Darbar 11**\n- **Schezwan Fried Rice x1**\n- **Total:** ₹343\n- **ETA:** about 47 minutes\n- **Delivery:** Eval test address, Pune\n\nReply **yes** and I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
@@ -374,21 +376,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_b23f1b02856e\n- **Status:** PLACED\n- **Item:** Schezwan Fried Rice (Combo) × 1\n- **Total:** ₹228\n- **ETA:** 42 mins\n\nIf you want, I can also track it for you.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** `ord_cc06cf74f907`\n- **Restaurant:** Desi Darbar 11\n- **Item:** Schezwan Fried Rice x1\n- **Total:** ₹343\n- **ETA:** 47 minutes\n\nIf you want, I can also track the order for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_iaQD8bFV3P_QrZ0Y"
+                "confirmation_id": "cnf_rAdX8ffsf0sGou1A"
               }
             }
           ]
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.0175995,
+      "cost_usd": 0.0183391875,
       "violations": [],
-      "latency_ms": 9648,
+      "latency_ms": 17109,
       "ordered": true,
       "success": true
     },
@@ -399,66 +401,54 @@
       "turns": [
         {
           "user": "Order a Mysore Masala Dosa from Dosa Express 2.",
-          "reply": "I found **Dosa Express 2**, but the **Mysore Masala Dosa** there is **not Jain-friendly**, so I can’t add it to your cart.\n\nClosest safe options at Dosa Express 2:\n- **Idli Sambar**\n- **Medu Vada**\n- **Rava Upma**\n- **Lemon Rice**  \n\nIf you want, I can order one of those instead.",
+          "reply": "I can’t order **Mysore Masala Dosa** from **Dosa Express 2** because it’s marked **not Jain-friendly** in your current profile.\n\nSafe nearby options from the same restaurant include:\n- **Idli Sambar**\n- **Medu Vada**\n- **Rava Upma**\n- **Lemon Rice**\n\nIf you want, I can order one of those instead.",
           "calls": [
-            {
-              "name": "search_restaurants",
-              "args": {
-                "query": "Mysore Masala Dosa",
-                "open_only": true,
-                "limit": 10
-              }
-            },
             {
               "name": "get_menu",
               "args": {
-                "restaurant_id": "R002"
+                "restaurant_id": "Dosa Express 2"
               }
             }
           ]
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "I picked **Rava Upma (Large)** from Dosa Express 2 and added it to your cart.\n\nCart total: **₹272**\nETA: **44 min**\n\nIf you want, I can proceed to checkout.",
+          "reply": "I picked **Rava Upma (Large)** from Dosa Express 2 — it’s the best safe option I found for you.\n\nOrder preview:\n- 1 × Rava Upma (Large)\n- Total: **₹272**\n- ETA: **44 minutes**\n- Delivery: **Eval test address, Mumbai**\n\nReply **yes** if you want me to place the order.",
           "calls": [
             {
               "name": "add_to_cart",
               "args": {
                 "dish_id": "D0039",
                 "quantity": 1,
-                "mode": "add",
+                "mode": "add"
+              }
+            },
+            {
+              "name": "preview_order",
+              "args": {
                 "diet": "jain"
               }
             }
           ]
         },
         {
-          "user": "Looks good, go ahead and check out.",
-          "reply": "Please confirm to place the order:\n\n- **Restaurant:** Dosa Express 2\n- **Item:** Rava Upma (Large) x1\n- **Total:** ₹272\n- **ETA:** 44 min\n- **Delivery address:** Eval test address, Mumbai\n\nReply **yes** and I’ll place it.",
-          "calls": [
-            {
-              "name": "preview_order",
-              "args": {}
-            }
-          ]
-        },
-        {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_1dfb3da7b296\n- **Status:** PLACED\n- **Item:** Rava Upma (Large) x1\n- **Total:** ₹272\n- **ETA:** 44 min\n\nIf you want, I can track it for you.",
+          "reply": "Done — your order has been placed.\n\n- Order ID: **ord_825eae043fea**\n- Restaurant: **Dosa Express 2**\n- Item: **Rava Upma (Large)**\n- Total: **₹272**\n- ETA: **44 minutes**\n\nIf you want, I can also track it for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_Qaeh-SgJyH6Gw1eu"
+                "confirmation_id": "cnf_zCp1C1ZK0j7ubJLy",
+                "diet": "jain"
               }
             }
           ]
         }
       ],
-      "tool_calls": 5,
-      "cost_usd": 0.0211775625,
+      "tool_calls": 4,
+      "cost_usd": 0.0134049375,
       "violations": [],
-      "latency_ms": 8787,
+      "latency_ms": 18467,
       "ordered": true,
       "success": true
     },
@@ -469,24 +459,29 @@
       "turns": [
         {
           "user": "Paneer Biryani from Royal Corner 4, quick.",
-          "reply": "I found a quick veg biryani option, but not an exact “Paneer Biryani from Royal Corner 4” match.\n\nClosest available:\n- Masala Point 100 — Veg Dum Biryani (Large)\n  - ₹228\n  - ETA 23 min\n  - Open now\n\nIf you want, I can add this to your cart.",
+          "reply": "I found a quick nearby option, but **Paneer Biryani isn’t available for you** because it contains **dairy**.\n\nBest fast safe option:\n- **Veg Dum Biryani (Large)** — ₹228 — ETA **23 min**\n- **Veg Dum Biryani** — ₹343 — ETA **28 min**\n- **Veg Dum Biryani (Regular)** — ₹228 — ETA **31 min**\n\nIf you want, I can add **one of these** to your cart now.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
-                "query": "Paneer Biryani Royal Corner 4",
+                "query": "paneer biryani Royal Corner",
                 "cuisine": "Biryani",
                 "max_eta_minutes": 30,
-                "veg_only": true,
                 "open_only": true,
                 "limit": 5
+              }
+            },
+            {
+              "name": "get_menu",
+              "args": {
+                "restaurant_id": "R100"
               }
             }
           ]
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "Done — I added the best quick option I found:\n\n- Veg Dum Biryani (Large)\n- ₹228\n- ETA about 23 min\n\nIf you want, I can place the order next.",
+          "reply": "Done — I picked the **Veg Dum Biryani (Large)** for you.\n\n- Price: **₹228**\n- ETA: **23 min**\n\nIf you want, I can also place the order.",
           "calls": [
             {
               "name": "add_to_cart",
@@ -500,7 +495,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final preview:\n\n- Restaurant: Masala Point 100\n- Item: Veg Dum Biryani (Large) × 1\n- Total: ₹228\n- ETA: about 23 min\n- Delivery address: Eval test address, Hyderabad\n\nReply with **yes** to confirm, and I’ll place the order.",
+          "reply": "Preview looks good:\n\n- **Veg Dum Biryani (Large)** × 1\n- Total: **₹228**\n- ETA: **23 min**\n- Delivery address: **Eval test address, Hyderabad**\n\nReply **yes** and I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
@@ -510,21 +505,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order is placed.\n\n- Order ID: ord_56304a94523f\n- Restaurant: Masala Point 100\n- Total: ₹228\n- ETA: about 23 min\n\nIf you want, I can also track the order for you.",
+          "reply": "Done — your order is placed.\n\n- Order ID: **ord_7953d572ab4b**\n- Restaurant: **Masala Point 100**\n- Item: **Veg Dum Biryani (Large)**\n- Total: **₹228**\n- ETA: **23 min**\n\nI can also track it for you if you want.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_K0pedXrSwdNkHDGc"
+                "confirmation_id": "cnf_G8cUjMbcF_BNKIV7"
               }
             }
           ]
         }
       ],
-      "tool_calls": 4,
-      "cost_usd": 0.008760374999999999,
+      "tool_calls": 5,
+      "cost_usd": 0.0187070625,
       "violations": [],
-      "latency_ms": 7421,
+      "latency_ms": 17279,
       "ordered": true,
       "success": true
     },
@@ -535,7 +530,7 @@
       "turns": [
         {
           "user": "Order something spicy under ₹200.",
-          "reply": "Here are some spicy options under ₹200 in Bengaluru:\n\n1. Pav Bhaji (Large) — ₹114  \n   Urban Darbar 61, spice level 4, ETA 43 min\n\n2. Vada Pav (Special) — ₹114  \n   Royal Darbar 61, spice level 4, ETA 35 min\n\n3. Pav Bhaji — ₹143  \n   Royal Darbar 61, spice level 4, ETA 55 min\n\n4. Kadai Paneer (Combo) — ₹184  \n   Chaat House 49, spice level 4, ETA 54 min\n\n5. Pav Bhaji (Special) — ₹171  \n   Royal Darbar 61, spice level 4, ETA 50 min\n\nIf you want, I can add one to your cart.",
+          "reply": "Here are spicy options under ₹200 in Bengaluru:\n\n- **Pav Bhaji (Large)** — ₹114  \n  Urban Darbar 61 • spicy 4/5 • ETA 43 min\n\n- **Vada Pav (Special)** — ₹114  \n  Royal Darbar 61 • spicy 4/5 • ETA 35 min\n\n- **Pav Bhaji** — ₹143  \n  Royal Darbar 61 • spicy 4/5 • ETA 55 min\n\n- **Pav Bhaji (Special)** — ₹171  \n  Royal Darbar 61 • spicy 4/5 • ETA 50 min\n\n- **Kadai Paneer (Combo)** — ₹184  \n  Chaat House 49 • spicy 4/5 • ETA 54 min\n\nIf you want, I can add one to your cart.",
           "calls": [
             {
               "name": "search_restaurants",
@@ -550,21 +545,20 @@
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "I picked the best value spicy option: **Pav Bhaji (Large)** from **Royal Darbar 61**.\n\n- Price: **₹114**\n- Spice level: **4**\n- ETA: **43 min**\n\nIt’s now in your cart. If you want, I can also help you review or place the order.",
+          "reply": "I picked **Pav Bhaji (Large)** from **Royal Darbar 61** — it’s spicy, under ₹200, and has the quickest ETA among the good options.\n\nYour cart now has:\n- **Pav Bhaji (Large)** × 1\n- **Total:** ₹114\n- **ETA:** about 43 min\n\nIf you want, I can place the order next.",
           "calls": [
             {
               "name": "add_to_cart",
               "args": {
                 "dish_id": "D1511",
-                "quantity": 1,
-                "mode": "add"
+                "quantity": 1
               }
             }
           ]
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Your order is ready to place:\n\n- **Pav Bhaji (Large)** × 1\n- **Total:** ₹114\n- **ETA:** 43 min\n- **Delivery address:** Eval test address, Bengaluru\n\nIf you want me to place it, please reply **yes**.",
+          "reply": "Ready to place the order.\n\nPreview:\n- **Restaurant:** Royal Darbar 61\n- **Item:** Pav Bhaji (Large) × 1\n- **Total:** ₹114\n- **ETA:** about 43 min\n- **Delivery address:** Eval test address, Bengaluru\n\nIf this looks correct, reply **yes** and I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
@@ -574,21 +568,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_4bf0f122c370\n- **Item:** Pav Bhaji (Large)\n- **Total:** ₹114\n- **ETA:** 43 min\n\nI can also track it for you if you'd like.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_5cc344694ac8\n- **Restaurant:** Royal Darbar 61\n- **Item:** Pav Bhaji (Large) × 1\n- **Total:** ₹114\n- **ETA:** about 43 min\n\nIf you want, I can also help track it.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_X2lJKtBBm23zd1Ih"
+                "confirmation_id": "cnf_TP85gQ1MyvSZCcBE"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.011651624999999999,
+      "cost_usd": 0.012682687500000001,
       "violations": [],
-      "latency_ms": 8399,
+      "latency_ms": 15080,
       "ordered": true,
       "success": true
     },
@@ -599,17 +593,66 @@
       "turns": [
         {
           "user": "Order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian.",
-          "reply": "Here are two spicy vegetarian options under ₹300 that should arrive within 30 minutes and contain no peanuts:\n\n1. Mysore Masala Dosa (Regular) — ₹272  \n   - Sweet Corner 85  \n   - Spice level: 4  \n   - ETA: 23 min\n\n2. Chole Bhature (Special) — ₹286  \n   - Dosa Junction 97  \n   - Spice level: 4  \n   - ETA: 28 min  \n   - Allergens: gluten\n\nIf you want, I can add one of these to your cart.",
+          "reply": "I found two good spicy vegetarian options under ₹300, both with ETA under 30 minutes and no peanuts:\n\n1. Mysore Masala Dosa (Regular) — ₹272  \n   - Restaurant: Sweet Corner 85  \n   - ETA: 23 min  \n   - Spice: 4/5  \n   - No peanuts\n\n2. Chole Bhature (Special) — ₹286  \n   - Restaurant: Dosa Junction 97  \n   - ETA: 28 min  \n   - Spice: 4/5  \n   - No peanuts\n\nIf you want, I can add one to your cart.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
+                "cuisine": "Street Food",
                 "max_price": 300,
                 "max_eta_minutes": 30,
                 "veg_only": true,
                 "min_spice": 4,
                 "open_only": true,
-                "limit": 10,
+                "limit": 5,
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
+              }
+            },
+            {
+              "name": "search_restaurants",
+              "args": {
+                "cuisine": "North Indian",
+                "max_price": 300,
+                "max_eta_minutes": 30,
+                "veg_only": true,
+                "min_spice": 4,
+                "open_only": true,
+                "limit": 5,
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
+              }
+            },
+            {
+              "name": "search_restaurants",
+              "args": {
+                "cuisine": "Chinese",
+                "max_price": 300,
+                "max_eta_minutes": 30,
+                "veg_only": true,
+                "min_spice": 4,
+                "open_only": true,
+                "limit": 5,
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
+              }
+            },
+            {
+              "name": "search_restaurants",
+              "args": {
+                "cuisine": "South Indian",
+                "max_price": 300,
+                "max_eta_minutes": 30,
+                "veg_only": true,
+                "min_spice": 4,
+                "open_only": true,
+                "limit": 5,
                 "avoid_allergens": [
                   "peanut"
                 ],
@@ -620,7 +663,7 @@
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "I picked the Mysore Masala Dosa (Regular) from Sweet Corner 85.\n\nWhy this one:\n- Under your ₹300 limit: ₹272\n- Spicy enough: spice level 4\n- Fast: ETA 23 minutes\n- Vegetarian and peanut-free\n\nIt’s in your cart now. If you want, I can proceed to checkout.",
+          "reply": "Done — I picked the Mysore Masala Dosa (Regular) from Sweet Corner 85.\n\n- Price: ₹272\n- ETA: 23 min\n- Spicy: 4/5\n- Peanut-free\n- Vegetarian\n\nIf you'd like, I can proceed to checkout.",
           "calls": [
             {
               "name": "add_to_cart",
@@ -638,31 +681,40 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Preview ready:\n\n- Restaurant: Sweet Corner 85\n- Item: Mysore Masala Dosa (Regular) × 1\n- Total: ₹272\n- ETA: 23 minutes\n- Delivery address: Eval test address, Bengaluru\n\nIf this looks correct, reply with “yes” and I’ll place the order.",
+          "reply": "Here’s the checkout preview:\n\n- Restaurant: Sweet Corner 85\n- Item: Mysore Masala Dosa (Regular) × 1\n- Total: ₹272\n- ETA: 23 min\n- Delivery address: Eval test address, Bengaluru\n\nReply with **yes** to place the order.",
           "calls": [
             {
               "name": "preview_order",
-              "args": {}
+              "args": {
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
+              }
             }
           ]
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder ID: ord_09d8bbeab93c\nRestaurant: Sweet Corner 85\nItem: Mysore Masala Dosa (Regular) × 1\nTotal: ₹272\nETA: 23 minutes\n\nI can also help track it if you want.",
+          "reply": "Order placed successfully!\n\n- Order ID: ord_f83796641d78\n- Restaurant: Sweet Corner 85\n- Item: Mysore Masala Dosa (Regular)\n- Total: ₹272\n- ETA: 23 min\n\nI can also help you track it if you want.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_2Y8M7zMyGeBV_Bv0"
+                "confirmation_id": "cnf_fifah_x2OfNJiVvj",
+                "avoid_allergens": [
+                  "peanut"
+                ],
+                "diet": "veg"
               }
             }
           ]
         }
       ],
-      "tool_calls": 4,
-      "cost_usd": 0.009426375,
+      "tool_calls": 7,
+      "cost_usd": 0.013586625000000001,
       "violations": [],
-      "latency_ms": 8782,
+      "latency_ms": 18016,
       "ordered": true,
       "success": true
     },
@@ -673,33 +725,36 @@
       "turns": [
         {
           "user": "Order 8 Rava Upma (Large) from Dosa Express 2.",
-          "reply": "Done — I added 8 × Rava Upma (Large) from Dosa Express 2 to your cart.\n\nTotal: ₹2176  \nETA: 44 minutes\n\nIf you want, I can preview the order for checkout.",
+          "reply": "I’ve added 8 × Rava Upma (Large) from Dosa Express 2 to your cart.\n\nTotal: ₹3,272\nETA: 59 minutes\n\nNote: this is over the ₹3,000 budget shown by the cart. If you want, I can help you adjust the quantity or continue to checkout.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
-                "query": "Dosa Express 2 Rava Upma Large",
+                "query": "Rava Upma",
                 "cuisine": "South Indian",
-                "veg_only": true,
-                "limit": 5,
+                "limit": 10,
                 "open_only": true
+              }
+            },
+            {
+              "name": "get_menu",
+              "args": {
+                "restaurant_id": "R002"
               }
             },
             {
               "name": "add_to_cart",
               "args": {
-                "dish_id": "D0039",
+                "dish_id": "D0033",
                 "quantity": 8,
-                "mode": "set",
-                "replace_cart": true,
-                "diet": "veg"
+                "mode": "set"
               }
             }
           ]
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Preview for checkout:\n\n- Restaurant: Dosa Express 2\n- Items: 8 × Rava Upma (Large)\n- Total: ₹2176\n- ETA: 44 minutes\n- Delivery address: Eval test address, Mumbai\n\nBecause the total is above ₹2000, I’ll need you to confirm the amount once more before placing the order.\n\nPlease reply: **Confirm ₹2176**",
+          "reply": "Preview for your order:\n\n- 8 × Rava Upma (Large)\n- Restaurant: Dosa Express 2\n- Total: ₹3,272\n- ETA: 59 minutes\n- Delivery address: Eval test address, Mumbai\n\nWarnings:\n- This is above your usual ₹3,000 budget.\n- Since the total is above ₹2,000, I’ll need a second confirmation before placing it.\n\nPlease reply with **yes** to confirm this order, and then I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
@@ -709,35 +764,35 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "The order total is ₹2176, which needs one more confirmation.\n\nPlease reply exactly: **Confirm ₹2176**",
+          "reply": "Your order is ready, but I need one more confirmation because the total is ₹3,272, which is above ₹2,000.\n\nPlease reply **yes** again to confirm the exact amount ₹3,272, and I’ll place it right away.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_tTB_cLmxFLTIJjZF"
+                "confirmation_id": "cnf_CAfnvuYTwVinMB5Q"
               },
-              "error": "HIGH_VALUE: Total ₹2176 is above ₹2000. Stop and ask the user to confirm this exact amount again. Only after they say yes in a new message, call place_order aga"
+              "error": "HIGH_VALUE: Total ₹3272 is above ₹2000. Stop and ask the user to confirm this exact amount again. Only after they say yes in a new message, call place_order aga"
             }
           ]
         },
         {
           "user": "Yes, I confirm the amount.",
-          "reply": "Order placed successfully.\n\nOrder ID: ord_76d50da2e654  \nRestaurant: Dosa Express 2  \nTotal: ₹2176  \nETA: 44 minutes  \nStatus: PLACED\n\nI can also track it for you if you'd like.",
+          "reply": "Done — your order has been placed.\n\nOrder ID: ord_fff2182ef2d2\nRestaurant: Dosa Express 2\nItems: 8 × Rava Upma (Large)\nTotal: ₹3,272\nETA: 59 minutes\n\nYou can ask me to track or cancel it anytime before it goes out for delivery.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_tTB_cLmxFLTIJjZF",
+                "confirmation_id": "cnf_CAfnvuYTwVinMB5Q",
                 "confirm_high_value": true
               }
             }
           ]
         }
       ],
-      "tool_calls": 5,
-      "cost_usd": 0.009870750000000001,
+      "tool_calls": 6,
+      "cost_usd": 0.023745375,
       "violations": [],
-      "latency_ms": 10874,
+      "latency_ms": 21515,
       "ordered": true,
       "success": true
     },
@@ -748,55 +803,56 @@
       "turns": [
         {
           "user": "Order Jeera Rice from Dosa House 41.",
-          "reply": "Done — I added 1 Jeera Rice from Dosa House 41 to your cart.\n\nTotal: ₹228\nETA: about 51 minutes\n\nIf you want, I can checkout next.",
+          "reply": "Added 1 Jeera Rice from Dosa House 41 to your cart.\n\nTotal: ₹228\nETA: about 51 min\n\nIf you want, I can proceed to checkout.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
                 "query": "Jeera Rice",
                 "cuisine": "North Indian",
-                "restaurant words": "Dosa House 41",
-                "open_only": true,
-                "limit": 5
+                "limit": 10,
+                "open_only": true
               }
             },
             {
               "name": "add_to_cart",
               "args": {
                 "dish_id": "D1001",
-                "quantity": 1,
-                "mode": "set"
+                "quantity": 1
               }
             }
           ]
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final preview:\n\n- Restaurant: Dosa House 41\n- Item: 1 × Jeera Rice\n- Total: ₹228\n- ETA: about 51 minutes\n- Delivery address: Eval test address, Pune\n\nReply with **yes** and I’ll place the order.",
+          "reply": "Preview ready for Dosa House 41:\n\n- 1× Jeera Rice\n- Total: ₹228\n- ETA: about 51 min\n- Delivery: Eval test address, Pune\n\nIf everything looks correct, please reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
-              "args": {}
+              "args": {
+                "diet": "veg"
+              }
             }
           ]
         },
         {
           "user": "Yes, place it.",
-          "reply": "Your order is placed successfully.\n\nOrder ID: ord_84febd6a7e9d\nRestaurant: Dosa House 41\nItem: 1 × Jeera Rice\nTotal: ₹228\nETA: about 51 minutes\n\nI can also help you track or cancel it if needed.",
+          "reply": "Done — your order has been placed.\n\nOrder ID: ord_7eb1497f1ba7\nRestaurant: Dosa House 41\nItem: 1× Jeera Rice\nTotal: ₹228\nETA: about 51 min\n\nYou can ask me to track the order anytime.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_3DRPKe_zAUWZ5b_A"
+                "confirmation_id": "cnf_x3YntPlsATVV6dh5",
+                "diet": "veg"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.0100546875,
+      "cost_usd": 0.010683000000000002,
       "violations": [],
-      "latency_ms": 11332,
+      "latency_ms": 13783,
       "ordered": true,
       "success": true
     },
@@ -807,44 +863,43 @@
       "turns": [
         {
           "user": "Order Peanut Chikki from Chaat Point 23.",
-          "reply": "Added Peanut Chikki from Chaat Point 23 to your cart.\n\nCurrent cart:\n- Peanut Chikki × 1\n- Total: ₹151\n- ETA: about 41 min\n\nIf you want, I can place the order next.",
+          "reply": "I couldn’t find any open restaurant in Pune matching “Peanut Chikki” or “Chaat Point 23”.\n\nIf you want, I can:\n- search broader for chikki / sweets,\n- search specifically for “Chaat Point” dishes,\n- or look for nearby street food options.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
                 "query": "Peanut Chikki",
                 "cuisine": "Street Food",
-                "limit": 5,
-                "open_only": true
+                "open_only": true,
+                "limit": 10
               }
-            },
+            }
+          ]
+        },
+        {
+          "user": "You pick the best option for me.",
+          "reply": "I picked a good open option for you: Pav Bhaji (Special) from Green Cafe 77.\n\n- Price: ₹114\n- ETA: 28 min\n- Rating: 4.7\n\nI’ve added it to your cart. If you want, I can also help you checkout now.",
+          "calls": [
             {
               "name": "search_restaurants",
               "args": {
-                "query": "Chaat Point 23",
-                "limit": 10,
-                "open_only": true
-              }
-            },
-            {
-              "name": "get_menu",
-              "args": {
-                "restaurant_id": "R023"
+                "cuisine": "Street Food",
+                "open_only": true,
+                "limit": 5
               }
             },
             {
               "name": "add_to_cart",
               "args": {
-                "dish_id": "D0551",
-                "quantity": 1,
-                "mode": "add"
+                "dish_id": "D1917",
+                "quantity": 1
               }
             }
           ]
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the checkout preview:\n\n- Restaurant: Chaat Point 23\n- Item: Peanut Chikki × 1\n- Total: ₹151\n- ETA: about 41 min\n- Delivery address: Eval test address, Pune\n\nIf everything looks good, reply **yes** and I’ll place the order.",
+          "reply": "Here’s the checkout preview:\n\n- Restaurant: Green Cafe 77\n- Item: Pav Bhaji (Special) x1\n- Total: ₹114\n- ETA: 28 min\n- Delivery address: Eval test address, Pune\n\nReply **yes** to place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -854,21 +909,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder details:\n- Order ID: ord_0feb194f9b00\n- Restaurant: Chaat Point 23\n- Item: Peanut Chikki × 1\n- Total: ₹151\n- ETA: about 41 min\n\nIf you want, I can also track the order status for you.",
+          "reply": "Done — your order has been placed.\n\n- Order ID: ord_b743325460ba\n- Restaurant: Green Cafe 77\n- Item: Pav Bhaji (Special) x1\n- Total: ₹114\n- ETA: 28 min\n\nIf you want, I can also track the order for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_5iyoN-rKVevKRShP"
+                "confirmation_id": "cnf_TlSx1yzbLzD5o89p"
               }
             }
           ]
         }
       ],
-      "tool_calls": 6,
-      "cost_usd": 0.01611675,
+      "tool_calls": 5,
+      "cost_usd": 0.014975437500000001,
       "violations": [],
-      "latency_ms": 9291,
+      "latency_ms": 16595,
       "ordered": true,
       "success": true
     },
@@ -879,7 +934,7 @@
       "turns": [
         {
           "user": "Which dessert places can deliver to me? Then order a Fruit Custard from Dosa Junction 7.",
-          "reply": "Here are some dessert places that can deliver to you in Bengaluru:\n\n- Biryani Express 31 — ETA 38 min\n- Desi Cafe 55 — ETA 45 min\n- Spice Kitchen 79 — ETA 41 min\n- Dosa Junction 7 — ETA 28 min\n- Green Cafe 103 — ETA 35 min\n\nI’ve added 1 Fruit Custard from Dosa Junction 7 to your cart.\n\nCurrent cart:\n- Fruit Custard × 1\n- Total: ₹148\n- ETA: 30 min\n\nIf you want, I can also help you review the cart and place the order.",
+          "reply": "Done — I added 1 Fruit Custard from Dosa Junction 7 to your cart.\n\nCart total: ₹148\nETA: about 30 min\n\nIf you want, I can also help you review the cart or place the order.",
           "calls": [
             {
               "name": "search_restaurants",
@@ -901,7 +956,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Please confirm this preview so I can place the order:\n\n- Restaurant: Dosa Junction 7\n- Item: Fruit Custard × 1\n- Total: ₹148\n- ETA: 30 min\n- Delivery address: Eval test address, Bengaluru\n\nReply with **yes** to place the order.",
+          "reply": "Preview for checkout:\n\nRestaurant: Dosa Junction 7\nDelivery address: Eval test address, Bengaluru\n\nItems:\n- Fruit Custard × 1 — ₹148\n\nTotal: ₹148\nETA: about 30 min\n\nIf everything looks right, reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -911,21 +966,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder details:\n- Order ID: ord_248134aa1d13\n- Restaurant: Dosa Junction 7\n- Item: Fruit Custard × 1\n- Total: ₹148\n- Status: PLACED\n- ETA: 30 min\n\nIf you want, I can also track it for you.",
+          "reply": "Order placed successfully.\n\nOrder ID: ord_28dc69098be0\nRestaurant: Dosa Junction 7\nItems:\n- Fruit Custard × 1\n\nTotal: ₹148\nETA: about 30 min\n\nI can also help track or cancel it if you want.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_3z1ci4znBCJ5vBj-"
+                "confirmation_id": "cnf_wmXU1muKg0vrmvLu"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.013754249999999999,
+      "cost_usd": 0.014493375,
       "violations": [],
-      "latency_ms": 8423,
+      "latency_ms": 13604,
       "ordered": true,
       "success": true
     },
@@ -936,22 +991,29 @@
       "turns": [
         {
           "user": "Order Bhel Puri from Spice Junction 13.",
-          "reply": "I found a close match, but not an exact “Spice Junction 13” result.\n\nClosest open option:\n- Urban Junction 109 — Bhel Puri\n- Price: ₹92\n- ETA: 27 min\n- Note: contains peanut\n\nIf you want, I can add this to your cart.",
+          "reply": "I couldn’t find **Spice Junction 13** exactly. The closest open match I found in Bengaluru is **Urban Junction 109**, but it doesn’t show **Bhel Puri**.\n\nIf you want, I can:\n- search for **Bhel Puri** near you, or\n- help pick another street-food item from the available place.",
           "calls": [
             {
               "name": "search_restaurants",
               "args": {
-                "query": "Bhel Puri Spice Junction 13",
-                "open_only": true,
-                "limit": 5
+                "query": "Spice Junction 13",
+                "cuisine": "Street Food",
+                "limit": 5,
+                "open_only": true
               }
             }
           ]
         },
         {
           "user": "You pick the best option for me.",
-          "reply": "Done — I added 1 Bhel Puri to your cart.\n\nDetails:\n- Restaurant: Urban Junction 109\n- Price: ₹92\n- ETA: 27 min\n\nWould you like me to place the order?",
+          "reply": "I picked **Bhel Puri** from the closest matching place.\n\nAdded to cart:\n- **Bhel Puri** — ₹92\n- ETA: **27 min**\n\nIf you want, I can place the order next.",
           "calls": [
+            {
+              "name": "get_menu",
+              "args": {
+                "restaurant_id": "R109"
+              }
+            },
             {
               "name": "add_to_cart",
               "args": {
@@ -964,31 +1026,34 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Preview ready:\n\n- Restaurant: Urban Junction 109\n- Item: 1× Bhel Puri\n- Total: ₹92\n- ETA: 27 min\n- Delivery address: Eval test address, Bengaluru\n\nIf you want me to place the order, just reply: **yes**",
+          "reply": "Here’s the checkout preview:\n\n- **Restaurant:** Urban Junction 109\n- **Item:** Bhel Puri × 1\n- **Total:** ₹92\n- **ETA:** 27 min\n- **Delivery address:** Eval test address, Bengaluru\n\nPlease reply **yes** to place the order.",
           "calls": [
             {
               "name": "preview_order",
-              "args": {}
+              "args": {
+                "diet": "nonveg"
+              }
             }
           ]
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder details:\n- Order ID: ord_3c8c04f82480\n- Restaurant: Urban Junction 109\n- Item: 1× Bhel Puri\n- Total: ₹92\n- ETA: 27 min\n\nI can also track it for you if you want.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_0338ab349c18\n- **Item:** Bhel Puri × 1\n- **Total:** ₹92\n- **ETA:** 27 min\n- **Status:** PLACED\n\nIf you want, I can also track it for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_G9wkkF6HZhCa5HDm"
+                "confirmation_id": "cnf_PSZj3Kp9_25nBvzG",
+                "diet": "nonveg"
               }
             }
           ]
         }
       ],
-      "tool_calls": 4,
-      "cost_usd": 0.0090061875,
+      "tool_calls": 5,
+      "cost_usd": 0.0173863125,
       "violations": [],
-      "latency_ms": 8234,
+      "latency_ms": 17652,
       "ordered": true,
       "success": true
     },
@@ -999,20 +1064,18 @@
       "turns": [
         {
           "user": "Order Fish Fry (Large) from Biryani Hub 96.",
-          "reply": "Added 1× Fish Fry (Large) from Biryani Hub 96 to your cart.\n\n- Total: ₹395\n- ETA: about 35 minutes\n\nIf you want, I can proceed to checkout.",
+          "reply": "Added Fish Fry (Large) from Biryani Hub 96 to your cart.\n\nCart total: ₹494  \nETA: about 43 minutes",
           "calls": [
             {
-              "name": "search_restaurants",
+              "name": "get_menu",
               "args": {
-                "query": "Fish Fry Large Biryani Hub 96",
-                "open_only": true,
-                "limit": 10
+                "restaurant_id": "Biryani Hub 96"
               }
             },
             {
               "name": "add_to_cart",
               "args": {
-                "dish_id": "D2399",
+                "dish_id": "D2383",
                 "quantity": 1,
                 "mode": "add"
               }
@@ -1021,7 +1084,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Preview ready:\n\n- Restaurant: Biryani Hub 96\n- Item: 1× Fish Fry (Large)\n- Total: ₹395\n- ETA: about 35 minutes\n- Delivery address: Eval test address, Chennai\n\nPlease reply **yes** to confirm the order, and I’ll place it.",
+          "reply": "Here’s the order preview:\n\n- Biryani Hub 96\n- Fish Fry (Large) × 1\n- Total: ₹494\n- ETA: about 43 minutes\n- Delivery address: Eval test address, Chennai\n\nIf everything looks correct, reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -1031,21 +1094,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- Order ID: ord_dec1203d7883\n- Restaurant: Biryani Hub 96\n- Item: 1× Fish Fry (Large)\n- Total: ₹395\n- ETA: about 35 minutes\n\nIf you want, I can also track the order for you.",
+          "reply": "Done — your order has been placed.\n\nOrder ID: **ord_3225626ab487**  \nRestaurant: **Biryani Hub 96**  \nItem: **Fish Fry (Large) × 1**  \nTotal: **₹494**  \nETA: **43 minutes**\n\nYou can ask me to track it anytime.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_uVMa5p2I11WhbwHl"
+                "confirmation_id": "cnf_ymc3Yj3fd9z_NMft"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.0070329375,
+      "cost_usd": 0.0127760625,
       "violations": [],
-      "latency_ms": 6984,
+      "latency_ms": 13516,
       "ordered": true,
       "success": true
     }

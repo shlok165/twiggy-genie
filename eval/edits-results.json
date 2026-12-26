@@ -3,54 +3,55 @@
     "scenarios": 1,
     "passed": 1,
     "avg_tool_calls": 8,
-    "avg_latency_ms_per_turn": 4672,
-    "cost_usd": 0.0297
+    "avg_latency_ms_per_turn": 7558,
+    "cost_usd": 0.0293
   },
   "results": [
     {
-      "id": 2,
-      "name": "swap for less spicy",
+      "id": 3,
+      "name": "remove one item",
       "turns": [
         {
-          "user": "Order a Mysore Masala Dosa (Special) from Chaat Hub 1",
-          "reply": "1× Mysore Masala Dosa (Special) — ₹343  \nTotal: ₹343 | ETA: 49 min  \nDeliver to: Eval test address, Bengaluru\n\nShall I place this order? (yes/no)",
+          "user": "From Chaat Hub 1 order a Masala Dosa (Regular) and a Medu Vada (Regular)",
+          "reply": "Done — preview ready:\n\n- Masala Dosa (Regular) ×1\n- Medu Vada (Regular) ×1\n\nTotal: ₹572  \nETA: 61 mins  \nDelivery: Eval test address, Bengaluru\n\nAlternative: Masala Dosa (Combo) if you want a slightly different option.\n\nShall I place this order? (yes/no)",
           "tools": [
             "get_menu({\"restaurant_id\":\"Chaat Hub 1\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
-            "add_to_cart({\"dish_id\":\"D0012\",\"quantity\":1,\"mode\":\"add\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
+            "add_to_cart({\"dish_id\":\"D0008\",\"quantity\":1,\"mode\":\"add\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
+            "add_to_cart({\"dish_id\":\"D0017\",\"quantity\":1,\"mode\":\"add\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
             "preview_order({\"diet\":\"veg\",\"avoid_allergens\":[]})"
           ],
           "cart": [
-            "Mysore Masala Dosa (Special)×1"
+            "Masala Dosa (Regular)×1",
+            "Medu Vada (Regular)×1"
           ],
           "pass": true
         },
         {
-          "user": "swap it for something less spicy from the same place",
-          "reply": "Done — swapped to 1× Masala Dosa (Special), less spicy.  \nTotal: ₹343 | ETA: 56 min  \nDeliver to: Eval test address, Bengaluru\n\nShall I place this order? (yes/no)",
+          "user": "remove the vada",
+          "reply": "Removed. Cart now has Masala Dosa (Regular) ×1 — ₹286, ETA 61 mins.\n\nPreview ready:\n\n- Masala Dosa (Regular) ×1\n\nTotal: ₹286  \nETA: 61 mins  \nDelivery: Eval test address, Bengaluru\n\nShall I place this order? (yes/no)",
           "tools": [
-            "get_menu({\"restaurant_id\":\"R001\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
-            "add_to_cart({\"dish_id\":\"D0012\",\"quantity\":0,\"mode\":\"set\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
-            "add_to_cart({\"dish_id\":\"D0019\",\"quantity\":1,\"mode\":\"add\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
+            "view_cart({})",
+            "add_to_cart({\"dish_id\":\"D0017\",\"quantity\":0,\"mode\":\"set\",\"diet\":\"veg\",\"avoid_allergens\":[]})",
             "preview_order({\"diet\":\"veg\",\"avoid_allergens\":[]})"
           ],
           "cart": [
-            "Masala Dosa (Special)×1"
+            "Masala Dosa (Regular)×1"
           ],
           "pass": true
         },
         {
           "user": "yes",
-          "reply": "Placed! Order ID: ord_42bb34d1faa9  \n1× Masala Dosa (Special) — ₹343  \nETA: 56 min  \nDelivering to: Eval test address, Bengaluru",
+          "reply": "Order placed ✅\n\n- Masala Dosa (Regular) ×1\n- Total: ₹286\n- ETA: 61 mins\n- Order ID: ord_141a0897e305",
           "tools": [
-            "place_order({\"confirmation_id\":\"cnf_AYibyLnvg1HTweP1\",\"diet\":\"veg\",\"avoid_allergens\":[]})"
+            "place_order({\"confirmation_id\":\"cnf_AEHMvgqao4z6TChU\",\"diet\":\"veg\",\"avoid_allergens\":[]})"
           ],
           "cart": [],
           "pass": true
         }
       ],
       "tool_calls": 8,
-      "cost_usd": 0.029724999999999998,
-      "latency_ms": 14017,
+      "cost_usd": 0.029335999999999997,
+      "latency_ms": 22674,
       "success": true
     }
   ]

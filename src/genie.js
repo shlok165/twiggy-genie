@@ -189,16 +189,29 @@ export class Genie {
 
     const client = await this.connect(token);
     const usage = { prompt_tokens: 0, completion_tokens: 0 };
-    let toolCalls = 0, reply = '';
+    let toolCalls = 0, reply = '', nudge = '', nudged = false;
+    s.ts = { changed: false, previewed: false, found: false, placed: false }; // what happened this turn, filled by runTool
     try {
       for (let step = 0; step < MAX_STEPS; step++) {
-        const hint = vague ? '\n\nTHIS TURN: the message names no food and the cart is empty. Ask ONE short clarifying question with 2-3 concrete options (you may call view_cart). Do not search or add anything yet.' : '';
+        const hint = (vague ? '\n\nTHIS TURN: the message names no food and the cart is empty. Ask ONE short clarifying question with 2-3 concrete options (you may call view_cart). Do not search or add anything yet.' : '') + (nudge ? `\n\nTHIS STEP: ${nudge}` : '');
         const msgs = [{ role: 'system', content: systemPrompt(user, s, this.commerce.listOrders(user, 3)) + hint }, ...s.messages];
         const out = await llm(msgs, toolCache, (d) => { reply += d; emit({ type: 'text', delta: d }); });
         usage.prompt_tokens += out.usage.prompt_tokens || 0;
         usage.completion_tokens += out.usage.completion_tokens || 0;
         s.messages.push({ role: 'assistant', content: out.content || '', ...(out.tool_calls.length && { tool_calls: out.tool_calls }) });
-        if (!out.tool_calls.length) break;
+        if (!out.tool_calls.length) {
+          // The turn is ending. Two half-finished flows the model sometimes leaves are pushed on once, in code:
+          // a cart edited without a fresh preview (the next "yes" would have nothing to confirm),
+          // and matches found but nothing added (listing instead of acting).
+          const cart = this.commerce.viewCart(user);
+          nudge = '';
+          if (!nudged && !vague && !s.ts.placed && cart.items.length && !s.preview && s.ts.changed) nudge = 'The cart changed this turn but there is no fresh preview. Call preview_order now and show it, ending with "Shall I place this order? (yes/no)".';
+          else if (!nudged && !vague && !cart.items.length && s.ts.found && !/\?/.test(out.content || '')) nudge = 'You found matching dishes but added nothing. If one fits the request, add the best one with add_to_cart and call preview_order now. If none fits, say so plainly in one sentence.';
+          if (!nudge) break;
+          nudged = true;
+          emit({ type: 'text', delta: '\n\n' }); reply += '\n\n';
+          continue;
+        }
         for (const call of out.tool_calls) {
           toolCalls++;
           const result = vague && ['search_restaurants', 'get_menu', 'add_to_cart', 'preview_order', 'place_order'].includes(call.function.name)
@@ -244,6 +257,7 @@ export class Genie {
     if (name === 'preview_order' && s.preview && Date.parse(s.preview.result.expires_at) > Date.now() && s.preview.key === JSON.stringify(this.commerce.viewCart(user).items)) {
       // Same cart, same preview: re-previewing must not reset the confirmation the user is answering.
       emit({ type: 'tool_result', id: call.id, name, ok: true, result: s.preview.result, ms: 0, cached: true });
+      s.ts.previewed = true;
       return JSON.stringify(s.preview.result);
     }
 
@@ -251,6 +265,10 @@ export class Genie {
     const ok = !r.isError;
     const result = r.structuredContent ?? r.content?.[0]?.text;
     emit({ type: 'tool_result', id: call.id, name, ok, result, ms: Date.now() - t });
+    if (ok && name === 'add_to_cart') s.ts.changed = true;
+    if (ok && name === 'preview_order') s.ts.previewed = true;
+    if (ok && name === 'place_order') s.ts.placed = true;
+    if (ok && (name === 'get_menu' || (name === 'search_restaurants' && result.restaurants?.length))) s.ts.found = true;
     if (ok && name === 'preview_order') s.preview = { id: result.confirmation_id, total: result.total, turn: s.turn, result, key: JSON.stringify(result.items) };
     if (!ok && name === 'place_order' && /CART_CHANGED/.test(result)) { s.preview = null; s.highValueAskedTurn = null; } // e.g. a friend added to the group cart
     if (ok && ['add_to_cart', 'place_order'].includes(name)) { s.preview = null; s.highValueAskedTurn = null; }

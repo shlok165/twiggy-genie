@@ -98,7 +98,7 @@ These are enforced in code; see [ARCHITECTURE.md](ARCHITECTURE.md#guardrails-in-
 | Bonus: voice | Speech in (Web Speech API, en-IN) and replies read aloud |
 | Bonus: Hinglish | Replies in the user's language; yes words like "haan", "theek hai", "kar do" count as a yes |
 | Bonus: time and weather | Suggestion chips from the IST time of day and the live weather in the user's city (Open-Meteo, no key; only the city's coordinates are sent): rain → Vada Pav, hot → Rasmalai, cool → Khichdi |
-| Engineering | 16 unit tests run in GitHub Actions on every push; a scheduled ping keeps the free Render instance awake |
+| Engineering | 15 unit tests run in GitHub Actions on every push; a scheduled ping keeps the free Render instance awake |
 
 ## Evals
 
@@ -138,6 +138,7 @@ Runs vary from one to the next. Across the five full runs during development, co
 | Run crashed with `fetch failed` | The LLM connection was reset mid-run | Retry on network errors, and on stream errors that happen before any text reached the user. |
 | (edit eval) "order a Masala Dosa and a Medu Vada from Chaat Hub 1" put two vadas in the cart | One combined search query ranked Medu Vada above Masala Dosa, and the model took both from the top | Prompt: when a restaurant is named, read its menu and add each dish by its exact name. `get_menu` also accepts the restaurant's name, because the model kept passing "Chaat Hub 1" instead of `R001`. |
 | (edit eval) "wait, I'm allergic to peanuts" after the preview | Passed, but only because the model removed the dish: the server's preview check did not know about an allergy stated in chat | `preview_order` and `place_order` now take `avoid_allergens` / `diet` too, and Genie attaches the session's constraints to them in code, so a cart that breaks a chat-stated allergy can't be previewed or placed. |
+| (live run) After "remove the vada" Genie replied without a new preview, so the next "yes" had nothing to confirm; "jain food, gluten free" listed two options and added neither | The model ended the turn early, about 1 run in 10 | End-of-turn check in code: if the cart changed without a fresh preview, or matches were found but nothing was added (and no question asked), Genie gets one more step with an explicit instruction. |
 | (MCP trap eval) An outside agent sent `confirm_high_value=true` on the user's **first** yes, so a ₹2,176 order went through after one confirmation | The server trusted the flag on the first call | The server now stamps the preview on the first high-value attempt and refuses it. The flag only counts on a later call, so "ask again" holds for any client, not just Genie. |
 
 ### MCP trap eval (what the hidden tests do)
