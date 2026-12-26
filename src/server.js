@@ -9,6 +9,29 @@ import { Genie } from './genie.js';
 
 const STATUS = { NOT_FOUND: 404, BAD_CONFIRMATION: 409, USED_CONFIRMATION: 409, EXPIRED_CONFIRMATION: 409, CART_CHANGED: 409, OTHER_RESTAURANT: 409 };
 
+// Weather for suggestions: Open-Meteo (free, no key). Only the city centroid is sent. Cached 30 min per city; any failure = no weather.
+const weatherCache = new Map();
+async function weather(city, loc) {
+  const hit = weatherCache.get(city);
+  if (hit && Date.now() - hit.at < 30 * 60e3) return hit.w;
+  let w = null;
+  try {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat.toFixed(2)}&longitude=${loc.lng.toFixed(2)}&current=temperature_2m,precipitation,weather_code`, { signal: AbortSignal.timeout(3000) });
+    const c = (await r.json()).current;
+    const rain = c.precipitation > 0 || (c.weather_code >= 51 && c.weather_code <= 99);
+    w = { temp_c: Math.round(c.temperature_2m), condition: rain ? 'rain' : c.temperature_2m >= 32 ? 'hot' : c.temperature_2m <= 18 ? 'cool' : 'pleasant' };
+  } catch {}
+  weatherCache.set(city, { at: Date.now(), w });
+  return w;
+}
+
+/** Chips for the chat box: time of day (IST) plus the weather, using dishes that exist in the dataset. */
+export function suggestionsFor(hourIST, w) {
+  const time = hourIST < 11 ? ['Medu Vada for breakfast', 'a quick dosa'] : hourIST < 16 ? ['a light lunch under ₹300', 'biryani for two'] : hourIST < 22 ? ['something spicy for dinner', 'a dessert under ₹150'] : ['late night snacks', 'something quick in 30 minutes'];
+  const byWeather = { rain: ['hot Vada Pav, it is raining', 'Pav Bhaji for the rain'], hot: ['Rasmalai to cool down', 'a light salad'], cool: ['warm Millet Khichdi', 'something spicy to warm up'] }[w?.condition] || [];
+  return [...byWeather.slice(0, 1), ...time, 'my usual', 'what did I order last time?'];
+}
+
 export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
   const db = openDb(dbPath);
   const commerce = new Commerce(db, {
@@ -49,6 +72,11 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
   app.post('/api/login', h((req) => auth.login(req.body)));
   app.post('/api/eval/token', h((req) => ({ token: auth.evalUser(req.body || {}).token })));
 
+  app.get('/api/suggestions', authed, h(async (req) => {
+    const w = await weather(req.user.city, commerce.userLocation(req.user));
+    const hour = (new Date().getUTCHours() + 5.5) % 24;
+    return { city: req.user.city, weather: w, ideas: suggestionsFor(hour, w) };
+  }));
   app.get('/api/profile', authed, h((req) => req.user));
   app.put('/api/profile', authed, h((req) => { genie.reset(req.user); return auth.updateProfile(req.user, req.body); }));
 

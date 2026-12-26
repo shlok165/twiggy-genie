@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { createApp } from '../src/server.js';
+import { createApp, suggestionsFor } from '../src/server.js';
 import { normalizeAllergens, sanitize, withinHours, cuisineMatches } from '../src/commerce.js';
 import { extractConstraints, isAffirmative, isVague, foodVocabulary } from '../src/genie.js';
 
@@ -109,6 +109,12 @@ test('helpers: allergens, constraints, yes detection, opening hours', () => {
   assert.ok(withinHours('18:00-02:00', ist(1, 0)));
   assert.ok(!withinHours('18:00-02:00', ist(12, 0)));
   assert.ok(!withinHours('10:00-23:00', ist(23, 30)));
+});
+
+test('suggestions follow time of day and weather', () => {
+  assert.match(suggestionsFor(8, null)[0], /breakfast/);
+  assert.match(suggestionsFor(20, { condition: 'rain' })[0], /rain/);
+  assert.match(suggestionsFor(14, { condition: 'hot' })[0], /cool down/);
 });
 
 test('ask vs act: vague requests with an empty cart get a clarifying question', () => {

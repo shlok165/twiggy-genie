@@ -192,10 +192,10 @@ $('saveProfile').onclick = async () => {
 $('newChat').onclick = async () => { await api('/api/chat/reset', { method: 'POST' }); $('log').innerHTML = ''; start(); };
 $('copyToken').onclick = () => navigator.clipboard.writeText(token);
 
-function suggestions() {
-  const h = new Date().getHours();
-  const list = h < 11 ? ['a quick South Indian breakfast', 'filter coffee and idli'] : h < 16 ? ['a light lunch under ₹300', 'biryani for two'] : h < 22 ? ['something spicy for dinner', 'a dessert under ₹150'] : ['late night snacks', 'something quick in 30 minutes'];
-  $('suggest').innerHTML = [...list, 'what did I order last time?'].map((s) => `<button type="button">${esc(s)}</button>`).join('');
+async function suggestions() {
+  const s = await api('/api/suggestions').catch(() => ({ ideas: ['something spicy under ₹300', 'what did I order last time?'] }));
+  const icon = { rain: '🌧', hot: '☀️', cool: '🧣', pleasant: '🌤' }[s.weather?.condition];
+  $('suggest').innerHTML = (icon ? `<span class="muted" style="align-self:center">${icon} ${s.weather.temp_c}°C in ${esc(s.city)}</span>` : '') + s.ideas.map((x) => `<button type="button">${esc(x)}</button>`).join('');
   $('suggest').querySelectorAll('button').forEach((b) => (b.onclick = () => send(b.textContent)));
 }
 
