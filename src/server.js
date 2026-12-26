@@ -67,7 +67,7 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
     next();
   };
 
-  app.get('/health', (req, res) => res.json({ ok: true }));
+  app.get('/health', (req, res) => res.json({ ok: true, commit: (process.env.RENDER_GIT_COMMIT || '').slice(0, 7) || undefined }));
   app.post('/api/signup', h((req) => auth.signup(req.body)));
   app.post('/api/login', h((req) => auth.login(req.body)));
   app.post('/api/eval/token', h((req) => ({ token: auth.evalUser(req.body || {}).token })));
