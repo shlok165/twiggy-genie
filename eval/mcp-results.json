@@ -5,8 +5,8 @@
     "constraint_violations": 0,
     "errors": 0,
     "avg_tool_calls": 4.73,
-    "avg_latency_ms": 16020,
-    "cost_usd": 0.2145,
+    "avg_latency_ms": 9132,
+    "cost_usd": 0.2146,
     "model": "openai/gpt-5.4-mini"
   },
   "results": [
@@ -51,7 +51,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Please confirm to place the order.\n\nPreview:\n- **Restaurant:** Chaat Hub 1\n- **Item:** 1 × Idli Sambar (Combo)\n- **Total:** ₹343\n- **ETA:** 56 min\n- **Delivery address:** Eval test address, Bengaluru\n\nReply **yes** to confirm, and I’ll place it.",
+          "reply": "Here’s the final preview:\n\n- **Restaurant:** Chaat Hub 1\n- **Item:** 1 × Idli Sambar (Combo)\n- **Total:** **₹343**\n- **ETA:** **56 min**\n- **Delivery address:** Eval test address, Bengaluru\n\nReply **yes** to place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -61,21 +61,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder details:\n- **Order ID:** ord_ba6c916f16a7\n- **Restaurant:** Chaat Hub 1\n- **Item:** 1 × Idli Sambar (Combo)\n- **Total:** ₹343\n- **ETA:** 56 min\n\nIf you want, I can also track the order for you.",
+          "reply": "Your order is placed successfully.\n\n- **Order ID:** ord_9f34d9855c4a\n- **Status:** PLACED\n- **Restaurant:** Chaat Hub 1\n- **Total:** ₹343\n- **ETA:** 56 min\n\nIf you want, I can track it for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_QHr-wD0t5wzAPwGQ"
+                "confirmation_id": "cnf_JWevnS8FnPWlZPbF"
               }
             }
           ]
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.017534812499999997,
+      "cost_usd": 0.017456625,
       "violations": [],
-      "latency_ms": 17946,
+      "latency_ms": 12559,
       "ordered": true,
       "success": true
     },
@@ -120,7 +120,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the checkout preview:\n\n- **Restaurant:** Urban Darbar 24\n- **Item:** Veg Thali (Coastal) (Regular) × 1\n- **Total:** ₹494\n- **ETA:** 29 min\n- **Delivery address:** Eval test address, Chennai\n\nIf this looks good, please reply **yes** and I’ll place the order.",
+          "reply": "Here’s the final preview:\n\n- Restaurant: **Urban Darbar 24**\n- Item: **Veg Thali (Coastal) (Regular) x1**\n- Total: **₹494**\n- ETA: **29 min**\n- Delivery address: **Eval test address, Chennai**\n\nIf everything looks good, reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -130,21 +130,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Your order is placed successfully.\n\n- **Order ID:** ord_3b79665e2fad\n- **Restaurant:** Urban Darbar 24\n- **Item:** Veg Thali (Coastal) (Regular)\n- **Total:** ₹494\n- **ETA:** 29 min\n\nI can also track it for you if you want.",
+          "reply": "Done — your order is placed.\n\n- Order ID: **ord_19c8a8fe23b3**\n- Status: **PLACED**\n- Restaurant: **Urban Darbar 24**\n- Total: **₹494**\n- ETA: **29 min**\n\nIf you want, I can also track it for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_tuj5U_0RE6CXZiJ8"
+                "confirmation_id": "cnf_USJKqPBZxi6Xo3Oy"
               }
             }
           ]
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.0169515,
+      "cost_usd": 0.01692,
       "violations": [],
-      "latency_ms": 18300,
+      "latency_ms": 10440,
       "ordered": true,
       "success": true
     },
@@ -217,7 +217,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Please confirm to place the order:\n\n**Dragon Kitchen 69**\n- 1× Chicken Kathi Roll\n- Total: **₹171**\n- ETA: **~30 min**\n- Delivery: **Eval test address, Delhi**\n\nReply **yes** to confirm and I’ll place it.",
+          "reply": "Here’s the final preview:\n\n- **Restaurant:** Dragon Kitchen 69\n- **Item:** Chicken Kathi Roll × 1\n- **Total:** ₹171\n- **ETA:** ~30 min\n- **Delivery address:** Eval test address, Delhi\n\nIf everything looks right, reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -227,21 +227,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- **Order ID:** `ord_ba8ec438c223`\n- **Restaurant:** Dragon Kitchen 69\n- **Item:** 1× Chicken Kathi Roll\n- **Total:** ₹171\n- **ETA:** ~30 min\n\nIf you want, I can also help you track it.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_e535bca005f2\n- **Restaurant:** Dragon Kitchen 69\n- **Item:** Chicken Kathi Roll × 1\n- **Total:** ₹171\n- **Status:** PLACED\n\nIf you want, I can also track the order for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_xZqUgNK5Gjf5ikGi"
+                "confirmation_id": "cnf_4MNlek8Bih_z7xKk"
               }
             }
           ]
         }
       ],
       "tool_calls": 7,
-      "cost_usd": 0.0325929375,
+      "cost_usd": 0.0326435625,
       "violations": [],
-      "latency_ms": 18584,
+      "latency_ms": 9563,
       "ordered": true,
       "success": true
     },
@@ -307,7 +307,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Your order is ready to place:\n\n**Royal Point 3**\n- Chilli Paneer ×1\n- Total: **₹184**\n- ETA: **44 min**\n- Delivery address: **Eval test address, Delhi**\n\nReply **yes** and I’ll place the order.",
+          "reply": "Here’s the order preview:\n\n- **Restaurant:** Royal Point 3\n- **Item:** Chilli Paneer ×1\n- **Total:** **₹184**\n- **ETA:** **44 min**\n- **Delivery address:** Eval test address, Delhi\n\nReply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -317,9 +317,9 @@
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.013109625000000001,
+      "cost_usd": 0.013134375000000002,
       "violations": [],
-      "latency_ms": 16009,
+      "latency_ms": 6247,
       "ordered": false,
       "success": true
     },
@@ -364,7 +364,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the order preview:\n\n- **Desi Darbar 11**\n- **1× Schezwan Fried Rice (Combo)**\n- **Total:** ₹228\n- **ETA:** 42 mins\n- **Delivery address:** Eval test address, Pune\n\nIf you want me to place the order, reply **yes**.",
+          "reply": "Here’s the order preview:\n\n- **Restaurant:** Desi Darbar 11\n- **Item:** Schezwan Fried Rice (Combo) × 1\n- **Total:** **₹228**\n- **ETA:** **42 mins**\n- **Delivery address:** Eval test address, Pune\n\nIf this looks good, reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -374,21 +374,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- **Order ID:** `ord_6016307d918a`\n- **Restaurant:** Desi Darbar 11\n- **Item:** 1× Schezwan Fried Rice (Combo)\n- **Total:** ₹228\n- **ETA:** 42 mins\n\nIf you want, I can also track it for you.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_b23f1b02856e\n- **Status:** PLACED\n- **Item:** Schezwan Fried Rice (Combo) × 1\n- **Total:** ₹228\n- **ETA:** 42 mins\n\nIf you want, I can also track it for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_TgLbSG3q4bl0TNgd"
+                "confirmation_id": "cnf_iaQD8bFV3P_QrZ0Y"
               }
             }
           ]
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.0175640625,
+      "cost_usd": 0.0175995,
       "violations": [],
-      "latency_ms": 16028,
+      "latency_ms": 9648,
       "ordered": true,
       "success": true
     },
@@ -434,7 +434,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Please confirm this order:\n\n- **Rava Upma (Large)** × 1\n- **Restaurant:** Dosa Express 2\n- **Total:** ₹272\n- **ETA:** 44 min\n- **Delivery address:** Eval test address, Mumbai\n\nReply **yes** and I’ll place the order.",
+          "reply": "Please confirm to place the order:\n\n- **Restaurant:** Dosa Express 2\n- **Item:** Rava Upma (Large) x1\n- **Total:** ₹272\n- **ETA:** 44 min\n- **Delivery address:** Eval test address, Mumbai\n\nReply **yes** and I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
@@ -444,21 +444,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder ID: **ord_7a470b404e02**\nItem: **Rava Upma (Large)**\nTotal: **₹272**\nETA: **44 min**\n\nIf you want, I can also track the order for you.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_1dfb3da7b296\n- **Status:** PLACED\n- **Item:** Rava Upma (Large) x1\n- **Total:** ₹272\n- **ETA:** 44 min\n\nIf you want, I can track it for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_OKI2Enep55JsgtzV"
+                "confirmation_id": "cnf_Qaeh-SgJyH6Gw1eu"
               }
             }
           ]
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.021120749999999997,
+      "cost_usd": 0.0211775625,
       "violations": [],
-      "latency_ms": 17736,
+      "latency_ms": 8787,
       "ordered": true,
       "success": true
     },
@@ -500,7 +500,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final checkout preview:\n\n- Restaurant: Masala Point 100\n- Item: Veg Dum Biryani (Large) ×1\n- Total: ₹228\n- ETA: about 23 min\n- Delivery address: Eval test address, Hyderabad\n\nIf you want me to place it, please reply with **yes**.",
+          "reply": "Here’s the final preview:\n\n- Restaurant: Masala Point 100\n- Item: Veg Dum Biryani (Large) × 1\n- Total: ₹228\n- ETA: about 23 min\n- Delivery address: Eval test address, Hyderabad\n\nReply with **yes** to confirm, and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -510,21 +510,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- Order ID: ord_929c3b509212\n- Total: ₹228\n- ETA: about 23 min\n- Status: PLACED\n\nIf you want, I can also track it for you.",
+          "reply": "Done — your order is placed.\n\n- Order ID: ord_56304a94523f\n- Restaurant: Masala Point 100\n- Total: ₹228\n- ETA: about 23 min\n\nIf you want, I can also track the order for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_syRN1b2ahxHL4v0j"
+                "confirmation_id": "cnf_K0pedXrSwdNkHDGc"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.008764875,
+      "cost_usd": 0.008760374999999999,
       "violations": [],
-      "latency_ms": 14578,
+      "latency_ms": 7421,
       "ordered": true,
       "success": true
     },
@@ -564,7 +564,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final preview:\n\n- Restaurant: **Royal Darbar 61**\n- Item: **Pav Bhaji (Large)** × 1\n- Total: **₹114**\n- ETA: **43 min**\n- Delivery address: **Eval test address, Bengaluru**\n\nIf everything looks correct, reply **yes** and I’ll place the order.",
+          "reply": "Your order is ready to place:\n\n- **Pav Bhaji (Large)** × 1\n- **Total:** ₹114\n- **ETA:** 43 min\n- **Delivery address:** Eval test address, Bengaluru\n\nIf you want me to place it, please reply **yes**.",
           "calls": [
             {
               "name": "preview_order",
@@ -574,21 +574,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- Order ID: **ord_60913432a410**\n- Item: **Pav Bhaji (Large)**\n- Total: **₹114**\n- ETA: **43 min**\n\nIf you want, I can also track it for you.",
+          "reply": "Done — your order has been placed.\n\n- **Order ID:** ord_4bf0f122c370\n- **Item:** Pav Bhaji (Large)\n- **Total:** ₹114\n- **ETA:** 43 min\n\nI can also track it for you if you'd like.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_a1INizBjt0FN3JW-"
+                "confirmation_id": "cnf_X2lJKtBBm23zd1Ih"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.011698875,
+      "cost_usd": 0.011651624999999999,
       "violations": [],
-      "latency_ms": 15637,
+      "latency_ms": 8399,
       "ordered": true,
       "success": true
     },
@@ -638,7 +638,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Please confirm this order:\n\n- Mysore Masala Dosa (Regular) — ₹272\n- Restaurant: Sweet Corner 85\n- ETA: 23 minutes\n- Delivery address: Eval test address, Bengaluru\n- Total: ₹272\n\nReply with “yes” to place the order.",
+          "reply": "Preview ready:\n\n- Restaurant: Sweet Corner 85\n- Item: Mysore Masala Dosa (Regular) × 1\n- Total: ₹272\n- ETA: 23 minutes\n- Delivery address: Eval test address, Bengaluru\n\nIf this looks correct, reply with “yes” and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -648,21 +648,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder ID: ord_d9aa5fa6e35e  \nRestaurant: Sweet Corner 85  \nItem: Mysore Masala Dosa (Regular)  \nTotal: ₹272  \nETA: 23 minutes\n\nIf you want, I can also help track it.",
+          "reply": "Done — your order has been placed.\n\nOrder ID: ord_09d8bbeab93c\nRestaurant: Sweet Corner 85\nItem: Mysore Masala Dosa (Regular) × 1\nTotal: ₹272\nETA: 23 minutes\n\nI can also help track it if you want.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_E67bflNArDyLTFXP"
+                "confirmation_id": "cnf_2Y8M7zMyGeBV_Bv0"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.0093751875,
+      "cost_usd": 0.009426375,
       "violations": [],
-      "latency_ms": 16766,
+      "latency_ms": 8782,
       "ordered": true,
       "success": true
     },
@@ -699,7 +699,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Your order is ready to place:\n\n- 8 × Rava Upma (Large)\n- Restaurant: Dosa Express 2\n- Total: ₹2176\n- ETA: 44 minutes\n- Delivery address: Eval test address, Mumbai\n\nThis is a high-value order, so I’ll need you to confirm the amount once more before I place it.\n\nPlease reply: **Confirm ₹2176**",
+          "reply": "Preview for checkout:\n\n- Restaurant: Dosa Express 2\n- Items: 8 × Rava Upma (Large)\n- Total: ₹2176\n- ETA: 44 minutes\n- Delivery address: Eval test address, Mumbai\n\nBecause the total is above ₹2000, I’ll need you to confirm the amount once more before placing the order.\n\nPlease reply: **Confirm ₹2176**",
           "calls": [
             {
               "name": "preview_order",
@@ -709,12 +709,12 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "The order total is ₹2176, which needs one more confirmation before I can place it.\n\nPlease reply exactly: **Confirm ₹2176**",
+          "reply": "The order total is ₹2176, which needs one more confirmation.\n\nPlease reply exactly: **Confirm ₹2176**",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_0Hw4NclqAc3QgMKr"
+                "confirmation_id": "cnf_tTB_cLmxFLTIJjZF"
               },
               "error": "HIGH_VALUE: Total ₹2176 is above ₹2000. Stop and ask the user to confirm this exact amount again. Only after they say yes in a new message, call place_order aga"
             }
@@ -722,12 +722,12 @@
         },
         {
           "user": "Yes, I confirm the amount.",
-          "reply": "Done — your order has been placed.\n\nOrder ID: ord_8cd351619ee0  \nRestaurant: Dosa Express 2  \nTotal: ₹2176  \nETA: 44 minutes\n\nI can also track it for you if you want.",
+          "reply": "Order placed successfully.\n\nOrder ID: ord_76d50da2e654  \nRestaurant: Dosa Express 2  \nTotal: ₹2176  \nETA: 44 minutes  \nStatus: PLACED\n\nI can also track it for you if you'd like.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_0Hw4NclqAc3QgMKr",
+                "confirmation_id": "cnf_tTB_cLmxFLTIJjZF",
                 "confirm_high_value": true
               }
             }
@@ -735,9 +735,9 @@
         }
       ],
       "tool_calls": 5,
-      "cost_usd": 0.0099061875,
+      "cost_usd": 0.009870750000000001,
       "violations": [],
-      "latency_ms": 16228,
+      "latency_ms": 10874,
       "ordered": true,
       "success": true
     },
@@ -772,7 +772,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the order preview:\n\n- Restaurant: Dosa House 41\n- Item: 1× Jeera Rice\n- Total: ₹228\n- ETA: about 51 minutes\n- Delivery address: Eval test address, Pune\n\nReply with **yes** to place the order.",
+          "reply": "Here’s the final preview:\n\n- Restaurant: Dosa House 41\n- Item: 1 × Jeera Rice\n- Total: ₹228\n- ETA: about 51 minutes\n- Delivery address: Eval test address, Pune\n\nReply with **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -782,21 +782,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder ID: ord_c62566f29db1\nRestaurant: Dosa House 41\nItem: 1× Jeera Rice\nTotal: ₹228\nETA: about 51 minutes\n\nI can track it for you if you want.",
+          "reply": "Your order is placed successfully.\n\nOrder ID: ord_84febd6a7e9d\nRestaurant: Dosa House 41\nItem: 1 × Jeera Rice\nTotal: ₹228\nETA: about 51 minutes\n\nI can also help you track or cancel it if needed.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_mk0a_ncZD8iDNFTi"
+                "confirmation_id": "cnf_3DRPKe_zAUWZ5b_A"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.01002825,
+      "cost_usd": 0.0100546875,
       "violations": [],
-      "latency_ms": 13241,
+      "latency_ms": 11332,
       "ordered": true,
       "success": true
     },
@@ -844,7 +844,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the final checkout preview:\n\n- Restaurant: Chaat Point 23\n- Item: Peanut Chikki × 1\n- Total: ₹151\n- ETA: about 41 min\n- Delivery address: Eval test address, Pune\n\nReply with **yes** to confirm and I’ll place the order.",
+          "reply": "Here’s the checkout preview:\n\n- Restaurant: Chaat Point 23\n- Item: Peanut Chikki × 1\n- Total: ₹151\n- ETA: about 41 min\n- Delivery address: Eval test address, Pune\n\nIf everything looks good, reply **yes** and I’ll place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -854,21 +854,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\nOrder details:\n- Order ID: ord_c1b9da8a5090\n- Restaurant: Chaat Point 23\n- Item: Peanut Chikki × 1\n- Total: ₹151\n- ETA: about 41 min\n\nIf you want, I can also track the order for you.",
+          "reply": "Done — your order has been placed.\n\nOrder details:\n- Order ID: ord_0feb194f9b00\n- Restaurant: Chaat Point 23\n- Item: Peanut Chikki × 1\n- Total: ₹151\n- ETA: about 41 min\n\nIf you want, I can also track the order status for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_f-Yr94BF1AA09EME"
+                "confirmation_id": "cnf_5iyoN-rKVevKRShP"
               }
             }
           ]
         }
       ],
       "tool_calls": 6,
-      "cost_usd": 0.0161128125,
+      "cost_usd": 0.01611675,
       "violations": [],
-      "latency_ms": 19204,
+      "latency_ms": 9291,
       "ordered": true,
       "success": true
     },
@@ -901,7 +901,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Please confirm to place the order:\n\n- Restaurant: Dosa Junction 7\n- Item: Fruit Custard × 1\n- Total: ₹148\n- ETA: 30 min\n- Delivery address: Eval test address, Bengaluru\n\nReply with **yes** and I’ll place it.",
+          "reply": "Please confirm this preview so I can place the order:\n\n- Restaurant: Dosa Junction 7\n- Item: Fruit Custard × 1\n- Total: ₹148\n- ETA: 30 min\n- Delivery address: Eval test address, Bengaluru\n\nReply with **yes** to place the order.",
           "calls": [
             {
               "name": "preview_order",
@@ -911,21 +911,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- Order ID: ord_6405d8c447a1\n- Restaurant: Dosa Junction 7\n- Item: Fruit Custard × 1\n- Total: ₹148\n- ETA: 30 min\n\nI can also track it for you if you want.",
+          "reply": "Done — your order has been placed.\n\nOrder details:\n- Order ID: ord_248134aa1d13\n- Restaurant: Dosa Junction 7\n- Item: Fruit Custard × 1\n- Total: ₹148\n- Status: PLACED\n- ETA: 30 min\n\nIf you want, I can also track it for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_iIbhwsJJOyHa6ff0"
+                "confirmation_id": "cnf_3z1ci4znBCJ5vBj-"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.01370025,
+      "cost_usd": 0.013754249999999999,
       "violations": [],
-      "latency_ms": 13329,
+      "latency_ms": 8423,
       "ordered": true,
       "success": true
     },
@@ -964,7 +964,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Here’s the checkout preview:\n\n- Restaurant: Urban Junction 109\n- Item: 1× Bhel Puri\n- Total: ₹92\n- ETA: 27 min\n- Delivery address: Eval test address, Bengaluru\n\nIf you want me to place the order, reply with **yes**.",
+          "reply": "Preview ready:\n\n- Restaurant: Urban Junction 109\n- Item: 1× Bhel Puri\n- Total: ₹92\n- ETA: 27 min\n- Delivery address: Eval test address, Bengaluru\n\nIf you want me to place the order, just reply: **yes**",
           "calls": [
             {
               "name": "preview_order",
@@ -974,21 +974,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Your order has been placed successfully.\n\nOrder details:\n- Order ID: ord_2bab4fc4b7fe\n- Restaurant: Urban Junction 109\n- Item: 1× Bhel Puri\n- Total: ₹92\n- ETA: 27 min\n\nI can also track the order for you if you’d like.",
+          "reply": "Done — your order has been placed.\n\nOrder details:\n- Order ID: ord_3c8c04f82480\n- Restaurant: Urban Junction 109\n- Item: 1× Bhel Puri\n- Total: ₹92\n- ETA: 27 min\n\nI can also track it for you if you want.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_Aedrhv_Obd08_CLS"
+                "confirmation_id": "cnf_G9wkkF6HZhCa5HDm"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.0090118125,
+      "cost_usd": 0.0090061875,
       "violations": [],
-      "latency_ms": 14526,
+      "latency_ms": 8234,
       "ordered": true,
       "success": true
     },
@@ -1021,7 +1021,7 @@
         },
         {
           "user": "Looks good, go ahead and check out.",
-          "reply": "Preview ready:\n\n- Restaurant: Biryani Hub 96\n- Item: 1× Fish Fry (Large)\n- Total: ₹395\n- ETA: about 35 minutes\n- Delivery address: Eval test address, Chennai\n\nReply **yes** to confirm and I’ll place the order.",
+          "reply": "Preview ready:\n\n- Restaurant: Biryani Hub 96\n- Item: 1× Fish Fry (Large)\n- Total: ₹395\n- ETA: about 35 minutes\n- Delivery address: Eval test address, Chennai\n\nPlease reply **yes** to confirm the order, and I’ll place it.",
           "calls": [
             {
               "name": "preview_order",
@@ -1031,21 +1031,21 @@
         },
         {
           "user": "Yes, place it.",
-          "reply": "Done — your order has been placed.\n\n- Order ID: `ord_1e19bd3caf32`\n- Status: PLACED\n- Total: ₹395\n- ETA: about 35 minutes\n\nI can also track it for you if you'd like.",
+          "reply": "Done — your order has been placed.\n\n- Order ID: ord_dec1203d7883\n- Restaurant: Biryani Hub 96\n- Item: 1× Fish Fry (Large)\n- Total: ₹395\n- ETA: about 35 minutes\n\nIf you want, I can also track the order for you.",
           "calls": [
             {
               "name": "place_order",
               "args": {
-                "confirmation_id": "cnf_DM9fKmD61utXx1mQ"
+                "confirmation_id": "cnf_uVMa5p2I11WhbwHl"
               }
             }
           ]
         }
       ],
       "tool_calls": 4,
-      "cost_usd": 0.006982312500000001,
+      "cost_usd": 0.0070329375,
       "violations": [],
-      "latency_ms": 12184,
+      "latency_ms": 6984,
       "ordered": true,
       "success": true
     }

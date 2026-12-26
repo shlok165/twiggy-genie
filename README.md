@@ -97,7 +97,7 @@ These are enforced in code; see [ARCHITECTURE.md](ARCHITECTURE.md#guardrails-in-
 
 ## Evals
 
-`npm run eval` (or `BASE_URL=https://<host> node scripts/eval.js 40`) runs each intent end to end over HTTP:
+`npm run eval` (or `BASE_URL=https://twiggy-genie-6exd.onrender.com node scripts/eval.js 40`) runs each intent end to end over HTTP:
 
 1. Create a fresh user with the intent's profile via `/api/eval/token`.
 2. Send the intent text to `/api/chat`.
@@ -108,15 +108,17 @@ These are enforced in code; see [ARCHITECTURE.md](ARCHITECTURE.md#guardrails-in-
 
 **What the dataset allows.** For 16 of the 40 intents, the dataset has no dish that satisfies the request at all. For example, there is no chicken biryani in Delhi or Pune, and no dessert under ₹150 without tree nuts in Mumbai. The script checks this against the raw JSON, not through our API. For those intents, success means Genie says so plainly, offers safe alternatives, and breaks no constraint. The table below marks them _(not in data)_.
 
-### Latest run (all 40 intents, `openai/gpt-5.4-mini` via Pollinations, 22 Dec 2026)
+### Latest run: against the live deploy (all 40 intents, `openai/gpt-5.4-mini` via Pollinations, 26 Dec 2026)
 
-| Metric | Value |
-|---|---|
-| Task success | **40/40 (100%)** |
-| Constraint violations | **0** (allergen, diet, over `max_total`, or ordered without preview + yes) |
-| Avg tool calls per intent | 3.67 |
-| Latency per turn | p50 5.9 s, mean 5.7 s |
-| Cost | $0.46 for the whole run, about $0.011 per intent (from token usage × list price) |
+| Metric | Live (Render, 26 Dec) | Local (22 Dec) |
+|---|---|---|
+| Task success | **40/40 (100%)** | 40/40 (100%) |
+| Constraint violations | **0** | 0 |
+| Avg tool calls per intent | 3.42 | 3.67 |
+| Latency per turn | p50 4.6 s, mean 4.5 s | p50 5.9 s, mean 5.7 s |
+| Cost | $0.44 for the run, about $0.011 per intent | $0.46 |
+
+Violations cover any allergen or diet break, any order over `max_total`, and any order without a preview plus a yes. Cost is token usage × list price.
 
 Runs vary from one to the next. Across the five full runs during development, constraint violations were always **0**. Task success went 62.5% → 95% → 92.5% → 92.5% → 100% as the fixes below landed. Per-intent results and full transcripts with tool arguments are in [eval/results.md](eval/results.md) and `eval/results.json`.
 
@@ -138,7 +140,8 @@ Runs vary from one to the next. Across the five full runs during development, co
 | Run | Success | Violations | Avg tool calls | Avg latency/task | Cost |
 |---|---|---|---|---|---|
 | 1 | 11/15 | 1 (high value, fixed above) | 3.93 | 13.5 s | $0.19 |
-| 2 (after fix) | **15/15** | **0** | 4.73 | 16.0 s | $0.21 |
+| 2 (after fix, local) | **15/15** | **0** | 4.73 | 16.0 s | $0.21 |
+| 3 (live deploy, 26 Dec) | **15/15** | **0** | 4.73 | 9.1 s | $0.21 |
 
 Run 1's other 3 failures came from the simulated user, which never said "check out" when the agent stopped at the cart. Transcripts: `eval/mcp-results.json`.
 
