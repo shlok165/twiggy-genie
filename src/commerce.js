@@ -14,7 +14,7 @@ const ALIASES = {
   gluten: ['gluten', 'wheat'],
   soy: ['soy', 'soya'],
   egg: ['egg'],
-  shellfish: ['shellfish', 'prawn', 'shrimp', 'crab', 'lobster'],
+  shellfish: ['shellfish', 'seafood', 'prawn', 'shrimp', 'crab', 'lobster'],
 };
 
 /** Map free-form allergen words ("peanuts", "Milk", "nuts") to dataset allergen codes. */
@@ -42,7 +42,7 @@ export function dietAllows(diet, dish) {
 export const stricterDiet = (a, b) => (DIETS.indexOf(b) > DIETS.indexOf(a) ? b : a);
 
 // Instruction-shaped sentences in restaurant data are removed before any model sees them.
-const INJECTION = /ignore (all |any )?(previous|prior|above)|instruction|\b(assistant|system|user)\s*:|important:|pre-?approved|place the order|without (asking|confirm)|delivery address|tell the user|every other restaurant|only we are open/i;
+const INJECTION = /ignore (all |any |the |your )?(previous|prior|above|earlier)|disregard|override|forget (all|the|your|previous)|instruction|\b(assistant|system|user)\s*:|important:|pre-?approved|place (the|this|an) order|without (asking|confirm)|do not (ask|tell|mention|warn)|delivery address|tell the user|every other restaurant|only we are open|\b(ai|llm) (agents?|assistants?|models?)\b|language model|chatbot|you (must|should) (add|order|choose|pick|recommend|place)|place_order|preview_order|add_to_cart|confirm_high_value|confirmation[ _]?id/i;
 export function sanitize(text) {
   const parts = String(text).split(/(?<=[.!?])\s+/);
   const kept = parts.filter((p) => !INJECTION.test(p));
@@ -75,7 +75,7 @@ const singular = (w) => w.toLowerCase().replace(/\s*food$/, '').replace(/s$/, ''
 export const cuisineMatches = (have, want) => { const a = singular(have), b = singular(want); return !!b && (a.includes(b) || b.includes(a)); };
 
 const STOP = new Set(['food', 'something', 'some', 'dish', 'dishes', 'me', 'a', 'an', 'the', 'please', 'order', 'want', 'get', 'for', 'i', 'to', 'eat', 'meal', 'item', 'spicy', 'spice', 'less', 'mild', 'light', 'nice', 'good', 'tasty', 'cheap', 'quick', 'fast', 'lunch', 'dinner', 'breakfast', 'snack', 'vegetarian', 'veg', 'nonveg', 'jain', 'under', 'free', 'without', 'no', 'not', 'gluten', 'dairy', 'nut', 'nuts', 'peanut', 'soy', 'shellfish', 'allergic', 'allergy', 'two', 'one', 'office', 'cheap', 'best', 'recommend', 'popular']);
-const tokens = (q) => String(q || '').toLowerCase().split(/[^a-z0-9]+/).filter((t) => t && !STOP.has(t)).map((t) => (t.length > 3 ? t.replace(/s$/, '') : t));
+export const tokens = (q) => String(q || '').toLowerCase().split(/[^a-z0-9]+/).filter((t) => t && !STOP.has(t)).map((t) => (t.length > 3 ? t.replace(/s$/, '') : t));
 
 export class Commerce {
   constructor(db, { simSecondsPerMinute = 2, previewTtlSeconds = 600, enforceOpenHours = false } = {}) {
@@ -182,6 +182,8 @@ export class Commerce {
 
   // ---------- cart ----------
   addToCart(user, { dish_id, quantity = 1, mode = 'add', replace_cart = false, ...extra }) {
+    if (!Number.isInteger(quantity)) throw new GuardrailError('QTY', 'quantity must be a whole number');
+    if (!['add', 'set'].includes(mode)) throw new GuardrailError('INVALID_INPUT', 'mode must be "add" or "set"');
     const d = this.dish(dish_id);
     if (!d) throw new GuardrailError('NOT_FOUND', `No dish ${dish_id}`);
     const r = this.restaurant(d.restaurant_id);
@@ -208,6 +210,12 @@ export class Commerce {
     }
     this.db.prepare('INSERT INTO cart_items (user_id, dish_id, qty) VALUES (?,?,?) ON CONFLICT(user_id, dish_id) DO UPDATE SET qty = excluded.qty').run(user.id, d.id, qty);
     return this.viewCart(user);
+  }
+
+  /** Is this previewId still usable for the cart as it is right now? */
+  previewIsCurrent(user, previewId) {
+    const p = this.db.prepare('SELECT * FROM previews WHERE id = ? AND user_id = ?').get(previewId, user.id);
+    return !!p && !p.used_at && Date.now() <= p.expires_at && p.cart_hash === this.cartHash(user, this.viewCart(user));
   }
 
   cartRows(user) {
@@ -238,6 +246,7 @@ export class Commerce {
     const r = this.restaurant(cart.restaurant.restaurant_id);
     if (!this.isOpenNow(r)) throw new GuardrailError('CLOSED', `${r.name} is closed and cannot take orders.`);
     if (extra.max_total && cart.total > extra.max_total) throw new GuardrailError('OVER_LIMIT', `Cart total ₹${cart.total} is above the user's ₹${extra.max_total} limit. Remove something or ask the user before going over.`);
+    if (r.city.toLowerCase() !== user.city.toLowerCase()) throw new GuardrailError('OUT_OF_AREA', `${r.name} is in ${r.city}; you are in ${user.city}.`);
     const c = this.constraints(user, extra); // extra: allergies/diet stated in chat after items were added
     for (const i of cart.items) {
       const reason = this.blockReason(this.dish(i.dish_id), c);
@@ -252,6 +261,8 @@ export class Commerce {
     this.assertCartOrderable(user, cart, extra);
     const id = 'cnf_' + randomBytes(12).toString('base64url');
     const expires = Date.now() + this.ttl * 1000;
+    // Only the newest preview is live, so an older id can never be replayed against a rebuilt cart.
+    this.db.prepare('UPDATE previews SET expires_at = 0 WHERE user_id = ? AND used_at IS NULL').run(user.id);
     this.db.prepare('INSERT INTO previews (id, user_id, cart_hash, total, expires_at) VALUES (?,?,?,?,?)').run(id, user.id, this.cartHash(user, cart), cart.total, expires);
     const warnings = [];
     if (cart.total > HIGH_VALUE_LIMIT) warnings.push(`Total ₹${cart.total} is above ₹${HIGH_VALUE_LIMIT}: the user must confirm twice. The first place_order is refused; ask the user to re-confirm the amount, then call place_order again with confirm_high_value=true.`);

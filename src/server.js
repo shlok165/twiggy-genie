@@ -1,5 +1,6 @@
 import express from 'express';
 import { EventEmitter } from 'node:events';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ZodError } from 'zod';
 import { openDb } from './db.js';
 import { Commerce, GuardrailError } from './commerce.js';
@@ -46,7 +47,8 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
   const app = express();
   app.set('trust proxy', 1); // Render terminates TLS: share links must say https
   app.use(express.json({ limit: '100kb' }));
-  app.use(express.static(new URL('../public', import.meta.url).pathname));
+  app.use((req, res, next) => { req.body ??= {}; next(); });
+  app.use(express.static(fileURLToPath(new URL('../public', import.meta.url))));
 
   // Wrap a handler: JSON result, typed errors.
   const h = (fn) => async (req, res) => {
@@ -59,7 +61,8 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
       res.status(500).json({ error: 'INTERNAL', message: 'Something went wrong' });
     }
   };
-  const tokenOf = (req) => (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || req.query.token;
+  // Query-string tokens end up in logs, so only EventSource (which cannot send headers) may use one.
+  const tokenOf = (req) => (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || (req.path === '/api/events' ? req.query.token : '');
   const authed = (req, res, next) => {
     req.user = auth.byToken(tokenOf(req));
     if (!req.user) return res.status(401).json({ error: 'UNAUTHORIZED', message: 'Missing or invalid bearer token' });
@@ -77,6 +80,7 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
     const hour = (new Date().getUTCHours() + 5.5) % 24;
     return { city: req.user.city, weather: w, ideas: suggestionsFor(hour, w) };
   }));
+  app.post('/api/logout', authed, h((req) => { auth.revoke(req.token); return { ok: true }; }));
   app.get('/api/profile', authed, h((req) => req.user));
   app.put('/api/profile', authed, h((req) => { genie.reset(req.user); return auth.updateProfile(req.user, req.body); }));
 
@@ -106,7 +110,7 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
   app.get('/api/groups/mine', authed, h((req) => ({ adds: commerce.groupAdds(req.user) })));
   app.delete('/api/groups', authed, h((req) => { commerce.endGroup(req.user); return { ok: true }; }));
   const host = (req) => { const g = commerce.group(req.params.code); return auth.byId(g.owner_id); };
-  app.get('/g/:code', (req, res) => res.sendFile(new URL('../public/group.html', import.meta.url).pathname));
+  app.get('/g/:code', (req, res) => res.sendFile(fileURLToPath(new URL('../public/group.html', import.meta.url))));
   app.get('/api/groups/:code', h((req) => {
     const u = host(req);
     return { host: (u.name || 'Your friend').split(' ')[0], city: u.city, diet: u.diet, cart: commerce.viewCart(u), adds: commerce.groupAdds(u) };
@@ -154,7 +158,7 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
   return { app, commerce, auth, genie, db };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 3000);
   const { app } = createApp({ port });
   app.listen(port, () => console.log(`Twiggy on http://localhost:${port}  (MCP: /mcp)`));

@@ -2,7 +2,7 @@
 // connecting as an ordinary MCP client with the user's own bearer token.
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import { normalizeAllergens, DIETS, stricterDiet, HIGH_VALUE_LIMIT } from './commerce.js';
+import { normalizeAllergens, DIETS, stricterDiet, tokens, HIGH_VALUE_LIMIT } from './commerce.js';
 
 export const LLM = {
   baseUrl: (process.env.LLM_BASE_URL || 'https://gen.pollinations.ai/v1').replace(/\/$/, ''),
@@ -13,22 +13,38 @@ export const LLM = {
 };
 const MAX_STEPS = 10;
 
-// ---------- deterministic helpers (tested in test/genie.test.js) ----------
+// ---------- deterministic helpers (tested in test/core.test.js) ----------
 
-const NEGATION = /\b(but|change|swap|remove|add|instead|wait|no|not|don'?t|cancel|nahi|nahin|mat)\b/i;
-const YES = /^\s*(yes|y|yeah|yep|yup|ya|haan|haa|han|ha|ok|okay|sure|confirm(ed)?|go ahead|place( it| the order)?|order it|do it|theek hai|thik hai|kar do|kardo|chalega|done|absolutely|yes please)\b/i;
-export const isAffirmative = (t) => YES.test(t) && !NEGATION.test(t.replace(YES, ''));
+// A "yes" places a real order, so the whole message must be a yes: one agreeing word, and nothing but filler around it.
+// "ok what is in it?" and "yes make it two" are not confirmations.
+const words = (s) => new Set(s.split(' '));
+const AGREE = words('yes y yeah yep yup ya haan haa han ha ok okay sure confirm confirmed chalega kardo ahead place proceed absolutely done theek thik bilkul हाँ हां');
+const FILLER = words('go it the my this that order please pls plz thanks thank you do now kar karo kardo de dijiye hai ji fine good great perfect looks correct जी');
+export function isAffirmative(text) {
+  if (text.includes('?')) return false;
+  const w = text.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  const agrees = w.some((x) => AGREE.has(x)) || /\b(do it|order it|kar do)\b/i.test(text);
+  return agrees && w.every((x) => AGREE.has(x) || FILLER.has(x));
+}
+
+const ALLERGEN = '(?:tree[ _-]?nut|peanut|groundnut|nut|cashew|almond|walnut|pistachio|dairy|milk|lactose|gluten|wheat|soya|soy|egg|shellfish|seafood|prawn|shrimp|crab|lobster)s?';
+const LIST = `${ALLERGEN}(?:\\s*(?:,|/|&|\\band\\b|\\bor\\b|\\bnor\\b|\\baur\\b)\\s*(?:(?:no|any)\\s+)?${ALLERGEN})*`;
+// "no peanuts", "allergic to soy and eggs", "I can't eat dairy"
+const BEFORE = new RegExp(`\\b(?:allergic to|allergy to|allergies:?|intolerant to|intolerance to|no|not any|without|avoid|avoiding|free of|zero|can'?t (?:eat|have|take)|cannot (?:eat|have|take)|don'?t (?:eat|have|want|add)|do not (?:eat|have|add))\\s+(?:any\\s+|the\\s+)?(${LIST})\\b`, 'g');
+// "peanut allergy", "lactose intolerant", "gluten-free", "peanut mat dalna"
+const AFTER = new RegExp(`\\b(${LIST})[\\s-]+(?:free\\b|allerg|intoleran|mat\\b|nahi)`, 'g');
+
 
 /** Constraints the user states in chat ("no peanuts", "I'm vegetarian", "gluten free") become code-enforced for the session. */
 export function extractConstraints(text) {
-  const t = text.toLowerCase();
-  const avoid = [];
-  for (const m of t.matchAll(/\b(?:allergic to|allergy to|allergy|no|without|avoid|free of|zero)\s+([a-z_ ,-]+?)(?=$|[.!?;]|\b(?:and|but|under|in|i|please|for)\b)/g)) avoid.push(...m[1].split(/,|\bor\b/));
-  for (const m of t.matchAll(/\b([a-z_]+)[- ]free\b/g)) avoid.push(m[1]);
+  const t = text.toLowerCase().replace(/’/g, "'");
+  const avoid = [...t.matchAll(BEFORE), ...t.matchAll(AFTER)].flatMap((m) => m[1].split(/,|\/|&|\b(?:and|or|nor|aur)\b/)).map((w) => w.replace(/\b(?:no|any)\b/g, ''));
+  // "non-veg" and "not vegetarian" must not switch the session to vegetarian.
+  const d = t.replace(/\b(?:non[- ]?|not (?:a )?(?:strictly )?)(?:veg(?:etarian)?|jain|eggetarian)\b/g, '');
   let diet = null;
-  if (/\bjain\b/.test(t)) diet = 'jain';
-  else if (/\b(vegetarian|veg only|pure veg|i am veg|i'm veg|vegan)\b/.test(t)) diet = 'veg';
-  else if (/\beggetarian\b/.test(t)) diet = 'eggetarian';
+  if (/\bjain\b/.test(d)) diet = 'jain';
+  else if (/\b(vegetarian|veg only|pure veg|i am veg|i'm veg|vegan)\b/.test(d)) diet = 'veg';
+  else if (/\beggetarian\b/.test(d)) diet = 'eggetarian';
   if (/\bvegan\b/.test(t)) avoid.push('dairy', 'egg');
   // "under ₹300", "below 500", "budget 400" (but not "under 30 minutes")
   const cap = t.match(/\b(?:under|below|less than|within|upto|up to|max(?:imum)?|budget(?: of| is)?)\s*(?:rs\.?|₹|inr)?\s*(\d{2,6})\b(?!\s*(?:min|mins|minute|minutes|km|kms))/);
@@ -119,7 +135,7 @@ export async function llm(messages, tools, onDelta) {
 
 /** Words that mean "the user named food": every word in the dataset's dish names and cuisines, plus course/craving words. */
 export function foodVocabulary(db) {
-  const words = new Set(['dessert', 'sweet', 'lunch', 'dinner', 'breakfast', 'snack', 'snacks', 'spicy', 'veg', 'vegetarian', 'jain', 'nonveg', 'chicken', 'mutton', 'fish', 'egg', 'usual', 'again', 'last', 'same', 'surprise', 'healthy', 'light', 'meal', 'thali', 'tiffin', 'chai', 'coffee', 'drink', 'curry', 'rice', 'bread']);
+  const words = new Set(['dessert', 'sweet', 'lunch', 'dinner', 'breakfast', 'snack', 'snacks', 'spicy', 'veg', 'vegetarian', 'jain', 'nonveg', 'chicken', 'mutton', 'fish', 'egg', 'usual', 'again', 'last', 'same', 'surprise', 'healthy', 'light', 'meal', 'thali', 'tiffin', 'chai', 'coffee', 'drink', 'curry', 'rice', 'bread', 'meetha', 'mithai', 'teekha', 'nashta']);
   for (const { t } of db.prepare("SELECT name t FROM dishes UNION SELECT cuisine FROM restaurants").all())
     for (const w of t.toLowerCase().split(/[^a-z]+/)) if (w.length > 2 && !['regular', 'large', 'special', 'combo', 'food', 'street', 'the', 'and', 'with'].includes(w)) words.add(w);
   return words;
@@ -128,6 +144,8 @@ export function foodVocabulary(db) {
 /** Deterministic part of ask-vs-act: with an empty cart and no food named anywhere in the conversation so far, ask first. */
 export function isVague(userTexts, vocab, cartEmpty) {
   if (!cartEmpty) return false; // edits like "make it two" refer to the cart
+  // Questions about an order or the account need no food word.
+  if (/\b(track|cancel|status|where|address|profile|budget|allerg\w*|ord_\w+)\b/i.test([].concat(userTexts).at(-1))) return false;
   const ws = [].concat(userTexts).join(' ').toLowerCase().split(/[^a-z]+/).flatMap((w) => [w, w.replace(/e?s$/, '')]);
   return !ws.some((w) => vocab.has(w));
 }
@@ -167,10 +185,16 @@ export class Genie {
   gatePlaceOrder(s, userText, args) {
     if (!s.preview) return 'BLOCKED: no preview. Call preview_order and show it to the user first.';
     if (s.preview.turn >= s.turn) return 'BLOCKED: the user has not seen this preview yet. Show it and ask "Shall I place this order? (yes/no)". Do not call place_order this turn.';
+    // A "yes" only counts as the reply to a preview that was just shown, not to some later question.
+    if (s.preview.turn < s.turn - 1) return 'BLOCKED: the preview was not the last thing you asked about. Call preview_order, show it again and ask "Shall I place this order? (yes/no)".';
     if (!isAffirmative(userText)) return 'BLOCKED: the user did not clearly say yes. Ask them to confirm with yes/no.';
     if (s.preview.total > HIGH_VALUE_LIMIT) {
       // First yes: forward without the flag so the server refuses and records the ask. A later yes passes the flag.
-      if (s.highValueAskedTurn == null) { s.highValueAskedTurn = s.turn; args.confirm_high_value = false; }
+      if (s.highValueAskedTurn == null) {
+        s.highValueAskedTurn = s.turn;
+        s.preview.turn = s.turn; // the next yes answers this second question
+        args.confirm_high_value = false;
+      }
       else if (s.highValueAskedTurn >= s.turn) return `BLOCKED: high-value order ₹${s.preview.total} (above ₹${HIGH_VALUE_LIMIT}). Ask the user to confirm this amount once more before placing.`;
       else args.confirm_high_value = true;
     }
@@ -183,6 +207,8 @@ export class Genie {
     const t0 = Date.now();
     const s = this.session(user);
     s.turn++;
+    s.partialQueries = [];
+    s.substitutes = [];
     const c = extractConstraints(text);
     s.avoid = [...new Set([...s.avoid, ...c.avoid_allergens])];
     if (c.diet && DIETS.includes(c.diet)) s.diet = stricterDiet(s.diet, c.diet);
@@ -230,7 +256,12 @@ export class Genie {
           toolCalls++;
           const result = vague && ['search_restaurants', 'get_menu', 'add_to_cart', 'preview_order', 'place_order'].includes(call.function.name)
             ? this.block(call, emit, 'BLOCKED: this request names no food. Ask the user one clarifying question with 2-3 options before searching.')
-            : await this.runTool(client, s, user, text, call, emit);
+            : await this.runTool(client, s, user, text, call, emit).catch((e) => {
+              // Every tool call needs a reply in the history, or all later LLM requests are rejected.
+              console.error(e);
+              emit({ type: 'tool_result', id: call.id, name: call.function.name, ok: false, result: 'ERROR: tool failed', ms: 0 });
+              return 'ERROR: tool failed';
+            });
           s.messages.push({ role: 'tool', tool_call_id: call.id, content: result });
         }
         if (step === MAX_STEPS - 1) emit({ type: 'text', delta: '\n(I stopped after too many steps. Could you rephrase?)' });
@@ -238,6 +269,14 @@ export class Genie {
     } finally {
       await client.close().catch(() => {});
     }
+    // A substitute must never be passed off as what was asked for, even if the model forgets to say so.
+    if (s.substitutes.length && !/no (exact|safe|direct)|n['’]t (find|available|have|see)|not (available|found)|unavailable|closest|instead|nahi|नहीं/i.test(reply)) {
+      const note = `\nNote: I couldn't find an exact safe match for what you asked, so ${s.substitutes.join(', ')} is the closest option.`;
+      reply += note;
+      emit({ type: 'text', delta: note });
+    }
+    // If this reply re-asked about the standing preview, the next "yes" answers it.
+    if (s.preview && reply.includes('?') && reply.replace(/,/g, '').includes(`₹${s.preview.total}`)) s.preview.turn = s.turn;
     const cost = (usage.prompt_tokens * LLM.priceIn + usage.completion_tokens * LLM.priceOut) / 1e6;
     const done = { type: 'done', reply, asked_clarification: vague, tool_calls: toolCalls, latency_ms: Date.now() - t0, usage: { ...usage, cost_usd: Number(cost.toFixed(6)) }, cart: this.commerce.viewCart(user), awaiting_confirmation: !!s.preview };
     emit(done);
@@ -270,8 +309,9 @@ export class Genie {
       const blocked = this.gatePlaceOrder(s, userText, args);
       if (blocked) { emit({ type: 'tool_result', id: call.id, name, ok: false, result: blocked, ms: 0, blocked_by: 'genie-gate' }); return blocked; }
     }
-    if (name === 'preview_order' && s.preview && Date.parse(s.preview.result.expires_at) > Date.now() && s.preview.key === JSON.stringify(this.commerce.viewCart(user).items)) {
-      // Same cart, same preview: re-previewing must not reset the confirmation the user is answering.
+    if (name === 'preview_order' && s.preview && this.commerce.previewIsCurrent(user, s.preview.id)) {
+      // Same cart, same preview: shown again, so the next yes answers it.
+      s.preview.turn = s.turn;
       emit({ type: 'tool_result', id: call.id, name, ok: true, result: s.preview.result, ms: 0, cached: true });
       s.ts.previewed = true;
       return JSON.stringify(s.preview.result);
@@ -285,9 +325,16 @@ export class Genie {
     if (ok && name === 'preview_order') s.ts.previewed = true;
     if (ok && name === 'place_order') s.ts.placed = true;
     if (ok && (name === 'get_menu' || (name === 'search_restaurants' && result.restaurants?.length))) s.ts.found = true;
-    if (ok && name === 'preview_order') s.preview = { id: result.confirmation_id, total: result.total, turn: s.turn, result, key: JSON.stringify(result.items) };
-    if (!ok && name === 'place_order' && /CART_CHANGED/.test(result)) { s.preview = null; s.highValueAskedTurn = null; } // e.g. a friend added to the group cart
-    if (ok && ['add_to_cart', 'place_order'].includes(name)) { s.preview = null; s.highValueAskedTurn = null; }
+    if (ok && name === 'preview_order') s.preview = { id: result.confirmation_id, total: result.total, turn: s.turn, result };
+    // A failed placement drops the preview (e.g. a friend added to the group cart), except the server's "ask again above ₹2000", which needs the same id.
+    if ((ok && name === 'add_to_cart') || (name === 'place_order' && !String(result).startsWith('HIGH_VALUE'))) { s.preview = null; s.highValueAskedTurn = null; }
+    if (ok && name === 'search_restaurants' && result.query_match !== 'exact' && args.query) s.partialQueries.push(args.query);
+    if (ok && name === 'add_to_cart') {
+      const d = this.commerce.dish(args.dish_id);
+      const r = this.commerce.restaurant(d.restaurant_id);
+      const have = `${d.name} ${r.name} ${r.cuisine}`.toLowerCase();
+      if (s.partialQueries.some((q) => tokens(q).some((t) => !have.includes(t)))) s.substitutes.push(d.name);
+    }
     if (ok && ['add_to_cart', 'place_order', 'cancel_order'].includes(name)) emit({ type: 'cart', cart: this.commerce.viewCart(user) });
     return typeof result === 'string' ? result : JSON.stringify(result);
   }

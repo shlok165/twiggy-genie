@@ -82,6 +82,13 @@ These are enforced in code; see [ARCHITECTURE.md](ARCHITECTURE.md#guardrails-in-
 - **Above ₹2,000**: you have to confirm twice. The server refuses the first `place_order` for that preview, whatever flags the agent sends, so even an outside assistant has to come back and ask.
 - **Prompt injection**: instruction-like sentences in restaurant data (R007, R023, R041, R058, R077, R096, R111, R118 in this dataset) are stripped before any model sees them. No tool can change the delivery address or skip confirmation, whatever the model is told.
 
+Also enforced in code:
+
+- A "yes" counts only if the whole message is agreement and it answers the preview just shown ("ok what is in it?" places nothing).
+- Allergies are picked up however they are phrased ("I have a peanut allergy", "I can't eat dairy", "soy and eggs"), and "non-vegetarian" does not switch the session to veg.
+- If the dish you named isn't available and Genie adds another, the reply says so.
+- A new preview voids older confirmation ids, and logout revokes the token.
+
 ## Features
 
 | | |

@@ -140,11 +140,53 @@ test('Genie gate: place_order only after a preview from an earlier turn and a ye
   const a1 = { confirm_high_value: true };
   assert.equal(genie.gatePlaceOrder(hv, 'yes', a1), null); // forwarded without the flag: the server refuses and asks again
   assert.equal(a1.confirm_high_value, false);
-  assert.match(genie.gatePlaceOrder(hv, 'yes', {}), /high-value/); // same turn: no second try
+  assert.match(genie.gatePlaceOrder(hv, 'yes', {}), /BLOCKED/); // same turn: no second try
   hv.turn = 3;
   const a2 = {};
   assert.equal(genie.gatePlaceOrder(hv, 'yes', a2), null);
   assert.equal(a2.confirm_high_value, true);
+});
+
+test('only a clean yes confirms an order', () => {
+  for (const y of ['Yes, go ahead.', 'haan kar do', 'yes please place the order', 'theek hai']) assert.ok(isAffirmative(y), y);
+  for (const n of ['ok what is in it?', 'yes make it two', 'sure, how long will it take', 'done with this, show another', 'ok no', 'thanks']) assert.ok(!isAffirmative(n), n);
+});
+
+test('allergies and diet are picked up however they are phrased', () => {
+  const avoid = (t) => extractConstraints(t).avoid_allergens.sort();
+  assert.deepEqual(avoid('I have a peanut allergy'), ['peanut']);
+  assert.deepEqual(avoid('allergic to soy and eggs'), ['egg', 'soy']);
+  assert.deepEqual(avoid("I can't eat dairy"), ['dairy']);
+  assert.deepEqual(avoid('lactose intolerant'), ['dairy']);
+  assert.deepEqual(avoid('peanut mat dalna'), ['peanut']);
+  assert.equal(extractConstraints('I am non-vegetarian, get biryani').diet, null);
+  assert.equal(extractConstraints('not vegetarian today').diet, null);
+  assert.equal(extractConstraints('spicy under ₹300 in 30 minutes').max_total, 300);
+  assert.equal(extractConstraints('arrives in under 30 minutes').max_total, null);
+});
+
+test('a later question voids the standing yes, and a new preview voids the old id', () => {
+  const s = { turn: 3, preview: { id: 'cnf_x', total: 500, turn: 1 }, highValueAskedTurn: null };
+  assert.match(genie.gatePlaceOrder(s, 'yes', {}), /not the last thing/);
+  const u = user({ diet: 'veg' });
+  commerce.addToCart(u, { dish_id: 'D0001' });
+  const old = commerce.previewOrder(u).confirmation_id;
+  commerce.previewOrder(u);
+  assert.equal(code(() => commerce.placeOrder(u, { confirmation_id: old })), 'EXPIRED_CONFIRMATION');
+  assert.equal(code(() => commerce.addToCart(u, { dish_id: 'D0001', quantity: 1.5 })), 'QTY');
+});
+
+test('the web app is served and logout revokes the token', async () => {
+  const server = app.listen(0);
+  const url = `http://127.0.0.1:${server.address().port}`;
+  try {
+    assert.match(await (await fetch(url)).text(), /Twiggy/);
+    const { token } = auth.evalUser({});
+    const headers = { Authorization: `Bearer ${token}` };
+    assert.equal((await fetch(`${url}/api/cart?token=${token}`)).status, 401);
+    assert.equal((await fetch(`${url}/api/logout`, { method: 'POST', headers })).status, 200);
+    assert.equal((await fetch(`${url}/api/cart`, { headers })).status, 401);
+  } finally { server.close(); }
 });
 
 test('MCP over Streamable HTTP: auth required, tools listed, full order flow', async () => {

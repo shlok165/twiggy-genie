@@ -49,6 +49,8 @@ export class Auth {
     return { token: this.issueToken(u.id), user: parseUser(u) };
   }
 
+  revoke(token) { this.db.prepare('DELETE FROM tokens WHERE token = ?').run(token); }
+
   /** POST /api/eval/token: a fresh throwaway user with the given profile. */
   evalUser(body) {
     const p = ProfileInput.parse({ city: 'Bengaluru', ...body, diet: body.diet || 'veg' });
