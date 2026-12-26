@@ -6,7 +6,7 @@ Order food from any MCP-capable AI assistant (Claude Desktop, Cursor, MCP Inspec
 2. **Twiggy MCP server** at `/mcp`: remote Streamable HTTP, a bearer token per user, and 8 typed tools.
 3. **Genie web app** at `/`: streaming chat, a visible tool-call trace, a live cart panel, live order tracking, and voice.
 
-Repo: https://github.com/shlok165/twiggy-genie · Live link: `https://<your-deploy>.onrender.com` (see [Deploy](#deploy)) · Design notes: [ARCHITECTURE.md](ARCHITECTURE.md)
+Repo: https://github.com/shlok165/twiggy-genie · Live link: **https://twiggy-genie-6exd.onrender.com** (MCP endpoint: `https://twiggy-genie-6exd.onrender.com/mcp`; free plan, so the first request after idle can take ~50 s) · Design notes: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Quick start
 
@@ -24,7 +24,7 @@ You need Node 22.13 or newer. It uses the built-in `node:sqlite`, so there is no
 ## Getting a test token
 
 ```bash
-curl -X POST http://localhost:3000/api/eval/token \
+curl -X POST https://twiggy-genie-6exd.onrender.com/api/eval/token \
   -H 'Content-Type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # → {"token":"tg_..."}
@@ -40,12 +40,12 @@ Real users sign up in the web app (or `POST /api/signup`, `POST /api/login`). Th
 
 **Cursor** (`~/.cursor/mcp.json`):
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://<host>/mcp", "headers": { "Authorization": "Bearer tg_..." } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-6exd.onrender.com/mcp", "headers": { "Authorization": "Bearer tg_..." } } } }
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`, through the `mcp-remote` bridge):
 ```json
-{ "mcpServers": { "twiggy": { "command": "npx", "args": ["mcp-remote", "https://<host>/mcp", "--header", "Authorization: Bearer tg_..."] } } }
+{ "mcpServers": { "twiggy": { "command": "npx", "args": ["mcp-remote", "https://twiggy-genie-6exd.onrender.com/mcp", "--header", "Authorization: Bearer tg_..."] } } }
 ```
 
 ## MCP tools
