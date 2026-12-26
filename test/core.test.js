@@ -102,7 +102,7 @@ test('helpers: allergens, constraints, yes detection, opening hours', () => {
   assert.deepEqual(extractConstraints('jain food, gluten free'), { avoid_allergens: ['gluten'], diet: 'jain' });
   assert.deepEqual(extractConstraints('chinese food, I am allergic to soy').avoid_allergens, ['soy']);
   assert.deepEqual(extractConstraints('swap the paneer for something less spicy'), { avoid_allergens: [], diet: null });
-  for (const y of ['yes', 'Yes please', 'haan', 'ok go ahead', 'confirm']) assert.ok(isAffirmative(y), y);
+  for (const y of ['yes', 'Yes please', 'haan', 'ok go ahead', 'confirm', 'haan kar do', 'theek hai']) assert.ok(isAffirmative(y), y);
   for (const n of ['no', 'yes but swap the dal', 'wait', 'make it two', 'nahi']) assert.ok(!isAffirmative(n), n);
   assert.ok(cuisineMatches('Desserts', 'dessert') && cuisineMatches('South Indian', 'south indian food') && !cuisineMatches('Chinese', 'Biryani'));
   const ist = (h, m) => Date.UTC(2026, 0, 1, h, m) - 330 * 60000;
@@ -187,4 +187,17 @@ test('group orders: friends add through the host guardrails, a late add invalida
   commerce.placeOrder(hostUser, { confirmation_id: p2.confirmation_id });
   assert.equal(code(() => commerce.group(g)), 'NOT_FOUND');
   assert.equal(commerce.groupAdds(hostUser).length, 0);
+});
+
+test('an allergy stated after items were added blocks preview and place', () => {
+  const u = user({ diet: 'veg' });
+  commerce.addToCart(u, { dish_id: 'D0010' }); // Lemon Rice, peanut
+  assert.equal(code(() => commerce.previewOrder(u, { avoid_allergens: ['peanut'] })), 'UNSAFE_DISH');
+  const p = commerce.previewOrder(u);
+  assert.equal(code(() => commerce.placeOrder(u, { confirmation_id: p.confirmation_id, avoid_allergens: ['peanuts'] })), 'UNSAFE_DISH');
+});
+
+test('get_menu accepts a restaurant name as well as an id', () => {
+  const u = user({ diet: 'veg' });
+  assert.equal(commerce.getMenu(u, 'chaat hub 1').restaurant.restaurant_id, 'R001');
 });

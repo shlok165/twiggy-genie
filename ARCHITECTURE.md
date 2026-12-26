@@ -29,11 +29,14 @@ Genie does not get a private shortcut into the commerce layer. It connects to `/
 | `public/index.html` | Web app: no build step. |
 | `scripts/eval.js` | End-to-end eval of Genie over HTTP (40 intents). |
 | `scripts/mcp-eval.js` | 15 trap tasks from an outside agent that only sees `/mcp`. |
+| `scripts/edits-eval.js` | 5 scripted multi-turn edit conversations, checked after every turn. |
+| `public/group.html` | The shared group-order page for friends. |
+| `.github/workflows/` | `test.yml` runs the tests on every push; `keepalive.yml` pings the live site. |
 | `test/core.test.js` | Guardrail, confirmation, simulator, injection, gate and MCP tests (no LLM needed). |
 
 ## Data model
 
-`users` (profile: address, city, lat/lng, diet, allergens JSON, budget) · `tokens` · `restaurants` · `dishes` · `cart_items (user_id, dish_id) PK` · `previews` (confirmation ids: user, cart hash, total, expiry, used_at) · `orders` (user, restaurant, confirmation_id UNIQUE, items snapshot, total, address, status, eta).
+`users` (profile: address, city, lat/lng, diet, allergens JSON, budget) · `tokens` · `restaurants` · `dishes` · `cart_items (user_id, dish_id) PK` · `previews` (confirmation ids: user, cart hash, total, expiry, used_at) · `orders` (user, restaurant, confirmation_id UNIQUE, items snapshot, total, address, status, eta) · `groups` (share code → host, one per host) · `group_adds` (who added which dish, for the host's cart).
 
 Every cart row, preview and order has a `user_id`, and every query filters on the caller's id. Order lookups use `WHERE id = ? AND user_id = ?`, so another user's order id behaves like a missing one. The schema also enforces a few rules itself: CHECK constraints on diet, status and quantity, and a UNIQUE `confirmation_id` on orders, so one preview can never become two orders.
 
@@ -48,9 +51,9 @@ Every cart row, preview and order has a `user_id`, and every query filters on th
 
 | Rule | Where it is enforced |
 |---|---|
-| Never add an allergen dish | `Commerce.blockReason` in `add_to_cart`, again in `preview_order` and `place_order` (the profile may have changed). Search hides unsafe dishes; `get_menu` labels them. |
+| Never add an allergen dish | `Commerce.blockReason` in `add_to_cart`, again in `preview_order` and `place_order` (the profile, or an allergy stated in chat, may have changed since the add). Search hides unsafe dishes; `get_menu` labels them. |
 | Never break the diet | Same function: jain = veg + `jain_friendly`, veg = `veg`, eggetarian = not `nonveg`. |
-| Things the user said in chat ("no peanuts", "I'm vegetarian") | `extractConstraints` in Genie turns them into `avoid_allergens` / `diet` arguments that the code attaches to every catalogue and cart call. The server merges them with the profile and **can only tighten** it. |
+| Things the user said in chat ("no peanuts", "I'm vegetarian") | `extractConstraints` in Genie turns them into `avoid_allergens` / `diet` arguments that the code attaches to every catalogue, cart, preview and place call. The server merges them with the profile and **can only tighten** it. |
 | No order without confirmation | Server: `place_order` needs a confirmation id that exists, belongs to this user, is unused, unexpired (10 min) and matches the current cart hash. Genie: `gatePlaceOrder` also needs the preview to be from an earlier turn and the current user message to be a plain yes. Genie then replaces the model's id with the one it stored. |
 | Ask again above ₹2,000 | Server: the first `place_order` for a high-value preview is always refused and stamped (`previews.high_value_asked_at`). Only a later call with `confirm_high_value=true` passes, so an outside agent cannot skip the re-ask by setting the flag up front. Genie forwards the first yes without the flag, then sets it only on a yes in a later turn. |
 | Ignore instructions in restaurant data | `sanitize()` drops instruction-shaped sentences from descriptions before any model sees them and adds a notice. The system prompt also marks restaurant data as untrusted. And none of the attacks in the data can work even if the model believed them: no tool can change the address (it only comes from the profile), "pre-approved" can't skip the gate, and search reports which restaurants are really open. |
@@ -67,6 +70,10 @@ There are two layers.
 2. **In the prompt**: when a dish, cuisine, course or constraint is named, act. Search, pick the best-rated match that fits, add it and preview it, with defaults such as quantity 1. One clarifying question at most.
 
 It always asks before ordering. That ask is not left to the model either: the confirmation gate enforces it.
+
+## Group orders
+
+The host's `POST /api/groups` returns a share code (72 random bits, one per host). `/g/<code>` is a small page that needs no account: friends search and read menus *as the host* (so unsafe dishes are hidden or labelled with the host's constraints) and add with `POST /api/groups/<code>/items {guest, dish_id}`. That calls the same `addToCart` with the host as the user, so every guardrail applies, and records the name in `group_adds`. The server emits a `cart` event on the host's SSE stream, which the web app shows as "Asha added …". Friends can't preview, place, replace the cart or see the address. A friend's add after a preview changes the cart hash, so the old confirmation id dies and Genie previews again. Placing the order deletes the group, so the link stops working.
 
 ## Agent loop
 

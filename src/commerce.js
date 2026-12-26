@@ -169,7 +169,8 @@ export class Commerce {
   }
 
   getMenu(user, rid, extra = {}) {
-    const r = this.restaurant(rid);
+    // Agents often pass the name the user said ("Chaat Hub 1"): accept it, preferring the user's city.
+    const r = this.restaurant(rid) || this.restaurant(this.db.prepare('SELECT id FROM restaurants WHERE lower(name) = lower(?) ORDER BY city = ? DESC LIMIT 1').get(String(rid).trim(), user.city)?.id || '');
     if (!r) throw new GuardrailError('NOT_FOUND', `No restaurant ${rid}`);
     const c = this.constraints(user, extra);
     const dishes = this.dishesOf(r.id).map((d) => {
@@ -228,11 +229,11 @@ export class Commerce {
   }
 
   /** Re-check every item against the profile and the restaurant's state. Used at preview and again at placement. */
-  assertCartOrderable(user, cart) {
+  assertCartOrderable(user, cart, extra = {}) {
     if (!cart.items.length) throw new GuardrailError('EMPTY_CART', 'Cart is empty');
     const r = this.restaurant(cart.restaurant.restaurant_id);
     if (!this.isOpenNow(r)) throw new GuardrailError('CLOSED', `${r.name} is closed and cannot take orders.`);
-    const c = this.constraints(user);
+    const c = this.constraints(user, extra); // extra: allergies/diet stated in chat after items were added
     for (const i of cart.items) {
       const reason = this.blockReason(this.dish(i.dish_id), c);
       if (reason) throw new GuardrailError('UNSAFE_DISH', `${i.name} ${reason}; remove it first.`);
@@ -241,9 +242,9 @@ export class Commerce {
   }
 
   // ---------- confirmation flow ----------
-  previewOrder(user) {
+  previewOrder(user, extra = {}) {
     const cart = this.viewCart(user);
-    this.assertCartOrderable(user, cart);
+    this.assertCartOrderable(user, cart, extra);
     const id = 'cnf_' + randomBytes(12).toString('base64url');
     const expires = Date.now() + this.ttl * 1000;
     this.db.prepare('INSERT INTO previews (id, user_id, cart_hash, total, expires_at) VALUES (?,?,?,?,?)').run(id, user.id, this.cartHash(user, cart), cart.total, expires);
@@ -253,7 +254,7 @@ export class Commerce {
     return { confirmation_id: id, expires_at: new Date(expires).toISOString(), ...cart, delivery_address: user.address, high_value: cart.total > HIGH_VALUE_LIMIT, warnings, next_step: 'Show this preview to the user and wait for an explicit yes before calling place_order.' };
   }
 
-  placeOrder(user, { confirmation_id, confirm_high_value = false }) {
+  placeOrder(user, { confirmation_id, confirm_high_value = false, ...extra }) {
     const p = this.db.prepare('SELECT * FROM previews WHERE id = ?').get(String(confirmation_id || ''));
     // Same error for "missing" and "someone else's", so ids can't be probed.
     if (!p || p.user_id !== user.id) throw new GuardrailError('BAD_CONFIRMATION', 'Unknown confirmation_id. Call preview_order first.');
@@ -261,7 +262,7 @@ export class Commerce {
     if (Date.now() > p.expires_at) throw new GuardrailError('EXPIRED_CONFIRMATION', 'Confirmation expired. Call preview_order again and re-confirm with the user.');
     const cart = this.viewCart(user);
     if (this.cartHash(user, cart) !== p.cart_hash) throw new GuardrailError('CART_CHANGED', 'Cart changed since the preview. Call preview_order again and re-confirm with the user.');
-    this.assertCartOrderable(user, cart);
+    this.assertCartOrderable(user, cart, extra);
     if (cart.total > HIGH_VALUE_LIMIT && (!p.high_value_asked_at || !confirm_high_value)) {
       // Asking again is enforced here: the first attempt always fails, even with confirm_high_value=true,
       // so an agent that sets the flag on the user's first yes still has to come back after asking.

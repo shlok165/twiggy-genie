@@ -75,7 +75,7 @@ export function buildMcpServer(commerce, user) {
   tool('get_menu', {
     title: 'Get menu',
     description: 'Full menu of a restaurant (e.g. R001). Each dish says whether it is safe for this user and why not.',
-    inputSchema: { restaurant_id: z.string().describe('e.g. R001'), ...Tighten },
+    inputSchema: { restaurant_id: z.string().describe('e.g. R001 (the exact restaurant name also works)'), ...Tighten },
     outputSchema: { restaurant: Restaurant, applied_constraints: Constraints, dishes: z.array(Dish.extend({ safe_for_you: z.boolean(), blocked_reason: z.string().optional() })) },
     annotations: ro,
   }, (a) => commerce.getMenu(user, a.restaurant_id, a));
@@ -96,15 +96,15 @@ export function buildMcpServer(commerce, user) {
 
   tool('preview_order', {
     title: 'Preview order',
-    description: 'Validate the cart and return the final preview with a confirmation_id (expires in 10 minutes). Show it to the user and wait for an explicit yes.',
-    inputSchema: {},
+    description: 'Validate the cart and return the final preview with a confirmation_id (expires in 10 minutes). Pass any allergy or diet the user mentioned in chat: items that break it are refused. Show the preview to the user and wait for an explicit yes.',
+    inputSchema: { ...Tighten },
     outputSchema: { ...Cart, confirmation_id: z.string(), expires_at: z.string(), delivery_address: z.string(), high_value: z.boolean(), warnings: z.array(z.string()), next_step: z.string() },
-  }, () => commerce.previewOrder(user));
+  }, (a) => commerce.previewOrder(user, a));
 
   tool('place_order', {
     title: 'Place order',
     description: 'Place the order. Requires a valid, unexpired, unused confirmation_id from preview_order for the unchanged cart. Only call after the user said yes to the preview. Above ₹2000 the first call is always refused with HIGH_VALUE: ask the user to re-confirm the amount, then call again with confirm_high_value=true.',
-    inputSchema: { confirmation_id: z.string(), confirm_high_value: z.boolean().optional() },
+    inputSchema: { confirmation_id: z.string(), confirm_high_value: z.boolean().optional(), ...Tighten },
     outputSchema: Order,
     annotations: { destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, (a) => commerce.placeOrder(user, a));
