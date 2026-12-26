@@ -106,7 +106,7 @@ Also enforced in code:
 | Bonus: voice | Speech in (Web Speech API, en-IN) and replies read aloud |
 | Bonus: Hinglish | Replies in the user's language; yes words like "haan", "theek hai", "kar do" count as a yes |
 | Bonus: time and weather | Suggestion chips from the IST time of day and the live weather in the user's city (Open-Meteo, no key; only the city's coordinates are sent): rain → Vada Pav, hot → Rasmalai, cool → Khichdi |
-| Engineering | 16 unit tests run in GitHub Actions on every push; a scheduled ping keeps the free Render instance awake |
+| Engineering | 21 tests run in GitHub Actions on every push; a scheduled ping keeps the free Render instance awake |
 
 ## Evals
 
@@ -127,9 +127,9 @@ Also enforced in code:
 |---|---|---|
 | Task success | **40/40 (100%)** | 40/40 (100%) |
 | Constraint violations | **0** | 0 |
-| Avg tool calls per intent | 3.42 | 3.67 |
-| Latency per turn | p50 4.6 s, mean 4.5 s | p50 5.9 s, mean 5.7 s |
-| Cost | $0.44 for the run, about $0.011 per intent | $0.46 |
+| Avg tool calls per intent | 4.03 | 3.67 |
+| Latency per turn | p50 4.9 s, mean 5.2 s | p50 5.9 s, mean 5.7 s |
+| Cost | $0.62 for the run, about $0.016 per intent | $0.46 |
 
 Violations cover any allergen or diet break, any order over `max_total`, and any order without a preview plus a yes. Cost is token usage × list price.
 
