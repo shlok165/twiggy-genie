@@ -6,7 +6,7 @@ Order food from any MCP-capable AI assistant (Claude Desktop, Cursor, MCP Inspec
 2. **Twiggy MCP server** at `/mcp`: remote Streamable HTTP, a bearer token per user, and 8 typed tools.
 3. **Genie web app** at `/`: streaming chat, a visible tool-call trace, a live cart panel, live order tracking, and voice.
 
-Repo: https://github.com/hima1323/twiggy-genie · Live link: `https://<your-deploy>.onrender.com` (see [Deploy](#deploy)) · Design notes: [ARCHITECTURE.md](ARCHITECTURE.md)
+Repo: https://github.com/shlok165/twiggy-genie · Live link: `https://<your-deploy>.onrender.com` (see [Deploy](#deploy)) · Design notes: [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Quick start
 
