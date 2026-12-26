@@ -1,0 +1,12 @@
+# Render's free plan sleeps after 15 min idle and a restart wipes the SQLite file in /tmp (accounts, tokens, orders).
+# Pinging /health every 10 min keeps the one instance up (~744 h/month, inside the free 750 h).
+# ponytail: a keep-alive, not persistence; move DB_PATH to a disk or Postgres if data must survive redeploys.
+name: keepalive
+on:
+  schedule: [{ cron: '*/10 * * * *' }]
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -m 90 --retry 3 https://twiggy-genie-6exd.onrender.com/health
