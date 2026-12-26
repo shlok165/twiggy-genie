@@ -21,6 +21,7 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
   const events = new EventEmitter().setMaxListeners(0);
 
   const app = express();
+  app.set('trust proxy', 1); // Render terminates TLS: share links must say https
   app.use(express.json({ limit: '100kb' }));
   app.use(express.static(new URL('../public', import.meta.url).pathname));
 
@@ -29,6 +30,7 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
     try { res.json(await fn(req, res)); } catch (e) {
       if (e instanceof GuardrailError) return res.status(STATUS[e.code] || 400).json({ error: e.code, message: e.message });
       if (e instanceof ZodError) return res.status(400).json({ error: 'INVALID_INPUT', message: e.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });
+      if (/invalid email or password/.test(e.message)) return res.status(401).json({ error: 'AUTH', message: e.message });
       if (/already registered|invalid email|password must/.test(e.message)) return res.status(400).json({ error: 'AUTH', message: e.message });
       console.error(e);
       res.status(500).json({ error: 'INTERNAL', message: 'Something went wrong' });
@@ -69,6 +71,27 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
   app.get('/api/orders/:id', authed, h((req) => commerce.trackOrder(req.user, req.params.id)));
   app.post('/api/orders/:id/cancel', authed, h((req) => commerce.cancelOrder(req.user, req.params.id)));
 
+  // Group orders: the host shares /g/<code>; friends add dishes without an account. Each add runs the host's
+  // guardrails (addToCart with the host as user), and only the host can preview and place the order.
+  // ponytail: no per-guest rate limit; the code is a 72-bit capability and qty is capped at 10 per add.
+  app.post('/api/groups', authed, h((req) => { const { code } = commerce.createGroup(req.user); return { code, url: `${req.protocol}://${req.get('host')}/g/${code}` }; }));
+  app.get('/api/groups/mine', authed, h((req) => ({ adds: commerce.groupAdds(req.user) })));
+  app.delete('/api/groups', authed, h((req) => { commerce.endGroup(req.user); return { ok: true }; }));
+  const host = (req) => { const g = commerce.group(req.params.code); return auth.byId(g.owner_id); };
+  app.get('/g/:code', (req, res) => res.sendFile(new URL('../public/group.html', import.meta.url).pathname));
+  app.get('/api/groups/:code', h((req) => {
+    const u = host(req);
+    return { host: (u.name || 'Your friend').split(' ')[0], city: u.city, diet: u.diet, cart: commerce.viewCart(u), adds: commerce.groupAdds(u) };
+  }));
+  app.get('/api/groups/:code/restaurants', h((req) => commerce.searchRestaurants(host(req), { query: String(req.query.query || '').slice(0, 100), open_only: true, limit: 8 })));
+  app.get('/api/groups/:code/menu/:rid', h((req) => commerce.getMenu(host(req), req.params.rid)));
+  app.post('/api/groups/:code/items', h((req) => {
+    const u = host(req);
+    const cart = commerce.groupAdd(u, req.params.code, req.body || {});
+    events.emit('cart', { user_id: u.id, cart, note: `${String(req.body.guest).trim().slice(0, 40)} added ${commerce.dish(req.body.dish_id).name} to the group order` });
+    return cart;
+  }));
+
   // Genie chat: newline-delimited JSON events (text deltas, tool calls, tool results, cart, done).
   app.post('/api/chat', authed, async (req, res) => {
     const message = String(req.body?.message || '').slice(0, 2000).trim();
@@ -89,9 +112,11 @@ export function createApp({ dbPath, port = 3000, commerceOptions } = {}) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write(': connected\n\n');
     const send = (e) => { if (e.user_id === req.user.id) res.write(`event: order\ndata: ${JSON.stringify(e.order)}\n\n`); };
+    const sendCart = (e) => { if (e.user_id === req.user.id) res.write(`event: cart\ndata: ${JSON.stringify(e)}\n\n`); };
     const ping = setInterval(() => res.write(': ping\n\n'), 25000);
     events.on('order', send);
-    req.on('close', () => { clearInterval(ping); events.off('order', send); });
+    events.on('cart', sendCart);
+    req.on('close', () => { clearInterval(ping); events.off('order', send); events.off('cart', sendCart); });
   });
 
   app.all('/mcp', mcpHandler(commerce, auth));

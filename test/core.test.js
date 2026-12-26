@@ -164,3 +164,21 @@ test('MCP over Streamable HTTP: auth required, tools listed, full order flow', a
     await client.close();
   } finally { server.close(); }
 });
+
+test('group orders: friends add through the host guardrails, a late add invalidates the preview, the link dies with the order', () => {
+  const hostUser = user({ diet: 'veg', allergens: ['gluten'] });
+  const { code: g } = commerce.createGroup(hostUser);
+  assert.equal(commerce.createGroup(hostUser).code, g); // one link per host
+  assert.equal(code(() => commerce.groupAdd(hostUser, g, { guest: 'Asha', dish_id: 'D0002' })), 'UNSAFE_DISH'); // nonveg for a veg host
+  assert.equal(code(() => commerce.groupAdd(hostUser, g, { guest: '', dish_id: 'D0001' })), 'QTY'); // name required
+  assert.equal(commerce.groupAdd(hostUser, g, { guest: 'Asha', dish_id: 'D0001', quantity: 99 }).items[0].quantity, 10); // capped
+  const p = commerce.previewOrder(hostUser);
+  commerce.groupAdd(hostUser, g, { guest: 'Ravi', dish_id: 'D0001' });
+  assert.equal(code(() => commerce.placeOrder(hostUser, { confirmation_id: p.confirmation_id })), 'CART_CHANGED');
+  assert.deepEqual(commerce.groupAdds(hostUser).map((a) => a.guest), ['Asha', 'Ravi']);
+  commerce.addToCart(hostUser, { dish_id: 'D0001', quantity: 2, mode: 'set' });
+  const p2 = commerce.previewOrder(hostUser);
+  commerce.placeOrder(hostUser, { confirmation_id: p2.confirmation_id });
+  assert.equal(code(() => commerce.group(g)), 'NOT_FOUND');
+  assert.equal(commerce.groupAdds(hostUser).length, 0);
+});

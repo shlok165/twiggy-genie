@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy group order</title>
+<style>
+  :root { --bg:#f7f4ee; --card:#fff; --ink:#1d2321; --muted:#6b736f; --line:#e6e1d6; --brand:#0f6b4f; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:12px 20px; border-bottom:1px solid var(--line); background:var(--card); }
+  header h1 { font-size:18px; margin:0; } header h1 span { color:var(--brand); }
+  main { max-width:640px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:14px; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .panel h2 { font-size:15px; margin:0 0 8px; }
+  input, button { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; }
+  input { width:100%; background:#fff; }
+  button { background:var(--card); cursor:pointer; } button.primary { background:var(--brand); color:#fff; border-color:var(--brand); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .line { display:flex; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); }
+  .line:last-child { border-bottom:0; }
+  .muted { color:var(--muted); font-size:13px; } .err { color:var(--bad); font-size:13px; min-height:18px; }
+  .badge { font-size:11px; padding:1px 6px; border-radius:999px; background:#eef6f2; color:var(--brand); }
+</style>
+</head>
+<body>
+<header><h1>Twiggy <span>group order</span></h1></header>
+<main>
+  <div class="panel">
+    <h2 id="title">Loading…</h2>
+    <p class="muted" id="sub"></p>
+    <label class="muted" for="guest">Your name</label>
+    <input id="guest" maxlength="40" placeholder="So the host knows who added what" autocomplete="given-name">
+  </div>
+  <div class="panel"><h2>Group cart</h2><div id="cart" class="muted">Empty</div></div>
+  <div class="panel">
+    <h2 id="pickTitle">Add something</h2>
+    <form class="row" id="searchForm"><input id="q" placeholder="e.g. paneer, dosa, biryani" aria-label="Search dishes"><button class="primary">Search</button></form>
+    <div class="err" id="err" role="alert"></div>
+    <div id="pick"></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const code = location.pathname.split('/').pop();
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+$('guest').value = localStorage.getItem('twiggy_guest') || '';
+$('guest').oninput = () => localStorage.setItem('twiggy_guest', $('guest').value);
+async function api(path, opts = {}) {
+  const res = await fetch(`/api/groups/${code}${path}`, { ...opts, headers: { 'Content-Type': 'application/json' }, body: opts.body && JSON.stringify(opts.body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || res.statusText);
+  return data;
+}
+let shownRestaurant = null;
+async function refresh() {
+  let g;
+  try { g = await api(''); } catch (e) { $('title').textContent = e.message; $('sub').textContent = ''; return; }
+  $('title').textContent = `Join ${g.host}'s group order`;
+  $('sub').textContent = `Delivering in ${g.city}. Dishes are checked against ${g.host}'s diet (${g.diet}) and allergies; ${g.host} checks out.`;
+  const who = {}; for (const a of g.adds) (who[a.dish_id] ||= new Set()).add(a.guest);
+  $('cart').innerHTML = g.cart.items.length
+    ? `<div class="muted">${esc(g.cart.restaurant.name)} · ETA ${g.cart.eta_minutes} min</div>` + g.cart.items.map((i) => `<div class="line"><span>${esc(i.name)} × ${i.quantity}${who[i.dish_id] ? ` <span class="muted">by ${esc([...who[i.dish_id]].join(', '))}</span>` : ''}</span><span>₹${i.line_total}</span></div>`).join('') + `<div class="line"><b>Total</b><b>₹${g.cart.total}</b></div>`
+    : 'Empty';
+  // One restaurant per cart: once there is one, show its menu.
+  if (g.cart.items.length && shownRestaurant !== g.cart.restaurant.restaurant_id) menu(g.cart.restaurant.restaurant_id);
+}
+async function menu(rid) {
+  shownRestaurant = rid;
+  const m = await api(`/menu/${rid}`);
+  $('pickTitle').textContent = `Menu: ${m.restaurant.name}`;
+  $('pick').innerHTML = m.dishes.map((d) => `<div class="line"><span>${esc(d.name)} <span class="badge">${d.veg_type}</span><br><span class="muted">₹${d.price} · spice ${d.spice_level}/5${d.safe_for_you ? '' : ' · ' + esc(d.blocked_reason)}</span></span><button data-id="${d.dish_id}" ${d.safe_for_you ? '' : 'disabled'}>Add</button></div>`).join('');
+  $('pick').querySelectorAll('button[data-id]').forEach((b) => (b.onclick = () => addDish(b.dataset.id)));
+}
+async function addDish(dish_id) {
+  $('err').textContent = '';
+  try { await api('/items', { method: 'POST', body: { guest: $('guest').value, dish_id, quantity: 1 } }); refresh(); }
+  catch (e) { $('err').textContent = e.message; }
+}
+$('searchForm').onsubmit = async (e) => {
+  e.preventDefault(); $('err').textContent = '';
+  try {
+    const r = await api(`/restaurants?query=${encodeURIComponent($('q').value)}`);
+    shownRestaurant = null;
+    $('pickTitle').textContent = 'Pick a restaurant';
+    $('pick').innerHTML = r.restaurants.length ? r.restaurants.map((x) => `<div class="line"><span>${esc(x.name)}<br><span class="muted">${esc(x.cuisine)} · ★${x.rating} · ETA ${x.eta_minutes} min · ${esc(x.top_dishes.slice(0, 2).map((d) => d.name).join(', '))}</span></span><button data-r="${x.restaurant_id}">Menu</button></div>`).join('') : '<p class="muted">Nothing safe matches. Try another dish.</p>';
+    $('pick').querySelectorAll('button[data-r]').forEach((b) => (b.onclick = () => menu(b.dataset.r)));
+  } catch (err) { $('err').textContent = err.message; }
+};
+refresh();
+setInterval(refresh, 4000);
+</script>
+</body>
+</html>

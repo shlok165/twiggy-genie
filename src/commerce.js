@@ -277,6 +277,7 @@ export class Commerce {
       if (!claimed) throw new GuardrailError('USED_CONFIRMATION', 'This confirmation_id was already used.');
       this.db.prepare('INSERT INTO orders VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(id, user.id, cart.restaurant.restaurant_id, p.id, JSON.stringify(cart.items), cart.total, user.address, 'PLACED', cart.eta_minutes, cart.prep_minutes, now, now);
       this.db.prepare('DELETE FROM cart_items WHERE user_id = ?').run(user.id);
+      this.endGroup(user); // the shared link dies with the order
       this.db.exec('COMMIT');
     } catch (e) { this.db.exec('ROLLBACK'); throw e; }
     return this.orderView(this.orderRow(user, id));
@@ -303,6 +304,38 @@ export class Commerce {
     if (!['PLACED', 'ACCEPTED', 'PREPARING'].includes(o.status)) throw new GuardrailError('CANNOT_CANCEL', `Order is ${o.status}; it can only be cancelled before it is out for delivery.`);
     this.db.prepare("UPDATE orders SET status = 'CANCELLED', updated_at = ? WHERE id = ?").run(Date.now(), o.id);
     return this.orderView({ ...o, status: 'CANCELLED' });
+  }
+
+  // ---------- group orders ----------
+  /** One share code per host; reused until the host places an order. */
+  createGroup(user) {
+    const g = this.db.prepare('SELECT code FROM groups WHERE owner_id = ?').get(user.id);
+    if (g) return { code: g.code };
+    const code = randomBytes(9).toString('base64url');
+    this.db.prepare('INSERT INTO groups VALUES (?,?,?)').run(code, user.id, Date.now());
+    return { code };
+  }
+  group(code) {
+    const g = this.db.prepare('SELECT * FROM groups WHERE code = ?').get(String(code || ''));
+    if (!g) throw new GuardrailError('NOT_FOUND', 'This group order link is no longer active.');
+    return g;
+  }
+  /** What the host sees: cart plus who added what. */
+  groupAdds(user) {
+    return this.db.prepare('SELECT a.guest, a.dish_id, d.name, a.qty FROM group_adds a JOIN groups g ON g.code = a.code JOIN dishes d ON d.id = a.dish_id WHERE g.owner_id = ? ORDER BY a.at').all(user.id);
+  }
+  /** A friend adds a dish. It goes through addToCart, so the host's allergens, diet and open-restaurant rules apply. */
+  groupAdd(owner, code, { guest, dish_id, quantity = 1 }) {
+    guest = String(guest || '').trim().slice(0, 40);
+    if (!guest) throw new GuardrailError('QTY', 'Tell the host who you are: enter your name.');
+    quantity = Math.min(10, Math.max(1, Math.trunc(Number(quantity) || 1)));
+    const cart = this.addToCart(owner, { dish_id, quantity, mode: 'add' });
+    this.db.prepare('INSERT INTO group_adds VALUES (?,?,?,?,?)').run(code, guest, dish_id, quantity, Date.now());
+    return cart;
+  }
+  endGroup(user) {
+    this.db.prepare('DELETE FROM group_adds WHERE code IN (SELECT code FROM groups WHERE owner_id = ?)').run(user.id);
+    this.db.prepare('DELETE FROM groups WHERE owner_id = ?').run(user.id);
   }
 
   /** Simulator step: move each active order forward based on elapsed simulated minutes. Returns changed orders. */

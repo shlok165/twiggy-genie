@@ -90,6 +90,9 @@
     <div class="panel" aria-live="polite">
       <h2>Cart</h2>
       <div id="cart" class="muted">Empty</div>
+      <div style="margin-top:10px"><button id="groupBtn" type="button">👥 Start group order</button></div>
+      <p class="muted hidden" id="groupBox">Share this link. Friends add dishes (checked against your diet and allergies) and you check out with Genie:<br>
+        <code id="groupUrl" style="word-break:break-all"></code> <button id="copyGroup" type="button" style="padding:2px 8px">Copy</button></p>
     </div>
     <div class="panel">
       <h2>Orders</h2>
@@ -171,7 +174,15 @@ async function start() {
     sys(`📦 Order ${o.order_id} from ${o.restaurant.name}: ${o.status.replaceAll('_', ' ')}`);
     refreshOrders();
   });
+  es.addEventListener('cart', (e) => { const d = JSON.parse(e.data); sys('👥 ' + d.note); refreshCart(); });
 }
+
+$('groupBtn').onclick = async () => {
+  const g = await api('/api/groups', { method: 'POST' });
+  $('groupUrl').textContent = g.url; $('groupBox').classList.remove('hidden');
+  navigator.clipboard?.writeText(g.url).catch(() => {});
+};
+$('copyGroup').onclick = () => navigator.clipboard.writeText($('groupUrl').textContent);
 
 $('saveProfile').onclick = async () => {
   $('profileErr').textContent = '';
@@ -194,15 +205,21 @@ function add(cls, html) { const d = document.createElement('div'); d.className =
 const bot = (t) => add('bot', md(t));
 const sys = (t) => add('sys', esc(t));
 
+let groupBy = {};
 function renderCart(c) {
   if (!c || !c.items.length) { $('cart').innerHTML = 'Empty'; return; }
+  const by = (id) => (groupBy[id] ? ` <span class="muted">by ${esc([...groupBy[id]].join(', '))}</span>` : '');
   $('cart').innerHTML = `<div class="muted">${esc(c.restaurant.name)} · ETA ${c.eta_minutes} min</div>` +
-    c.items.map((i) => `<div class="line"><span>${esc(i.name)} × ${i.quantity} <span class="badge">${i.veg_type}</span></span><span>₹${i.line_total}</span></div>`).join('') +
+    c.items.map((i) => `<div class="line"><span>${esc(i.name)} × ${i.quantity} <span class="badge">${i.veg_type}</span>${by(i.dish_id)}</span><span>₹${i.line_total}</span></div>`).join('') +
     `<div class="line total"><span>Total</span><span>₹${c.total}</span></div>` +
     (c.over_budget ? `<div class="warn">Above your ₹${c.budget} budget</div>` : '') +
     (c.total > 2000 ? `<div class="warn">Above ₹2,000: Genie will ask you twice</div>` : '');
 }
-const refreshCart = async () => renderCart(await api('/api/cart'));
+async function refreshCart() {
+  const [cart, g] = await Promise.all([api('/api/cart'), api('/api/groups/mine')]);
+  groupBy = {}; for (const a of g.adds) (groupBy[a.dish_id] ||= new Set()).add(a.guest);
+  renderCart(cart);
+}
 async function refreshOrders() {
   const os = await api('/api/orders');
   $('orders').innerHTML = os.length ? os.slice(0, 5).map((o) => `<div class="line"><span>${esc(o.restaurant.name)}<br><span class="muted">${o.order_id}</span></span><span><span class="badge">${o.status.replaceAll('_', ' ')}</span><br>₹${o.total}</span></div>`).join('') : 'No orders yet';
@@ -248,7 +265,7 @@ async function send(text) {
           d.insertAdjacentHTML('beforeend', `<pre>result: ${esc(typeof e.result === 'string' ? e.result : JSON.stringify(e.result, null, 1)).slice(0, 4000)}</pre>`);
         }
         if (e.type === 'cart') renderCart(e.cart);
-        if (e.type === 'done') { renderCart(e.cart); refreshOrders(); if ($('speak').checked && e.reply) speak(e.reply); }
+        if (e.type === 'done') { renderCart(e.cart); refreshOrders(); if (e.cart && !e.cart.items.length) $('groupBox').classList.add('hidden'); if ($('speak').checked && e.reply) speak(e.reply); }
         if (e.type === 'error') sys('⚠ ' + e.message);
       }
     }

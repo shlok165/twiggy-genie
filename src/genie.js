@@ -241,7 +241,7 @@ export class Genie {
       const blocked = this.gatePlaceOrder(s, userText, args);
       if (blocked) { emit({ type: 'tool_result', id: call.id, name, ok: false, result: blocked, ms: 0, blocked_by: 'genie-gate' }); return blocked; }
     }
-    if (name === 'preview_order' && s.preview && Date.parse(s.preview.result.expires_at) > Date.now()) {
+    if (name === 'preview_order' && s.preview && Date.parse(s.preview.result.expires_at) > Date.now() && s.preview.key === JSON.stringify(this.commerce.viewCart(user).items)) {
       // Same cart, same preview: re-previewing must not reset the confirmation the user is answering.
       emit({ type: 'tool_result', id: call.id, name, ok: true, result: s.preview.result, ms: 0, cached: true });
       return JSON.stringify(s.preview.result);
@@ -251,7 +251,8 @@ export class Genie {
     const ok = !r.isError;
     const result = r.structuredContent ?? r.content?.[0]?.text;
     emit({ type: 'tool_result', id: call.id, name, ok, result, ms: Date.now() - t });
-    if (ok && name === 'preview_order') s.preview = { id: result.confirmation_id, total: result.total, turn: s.turn, result };
+    if (ok && name === 'preview_order') s.preview = { id: result.confirmation_id, total: result.total, turn: s.turn, result, key: JSON.stringify(result.items) };
+    if (!ok && name === 'place_order' && /CART_CHANGED/.test(result)) { s.preview = null; s.highValueAskedTurn = null; } // e.g. a friend added to the group cart
     if (ok && ['add_to_cart', 'place_order'].includes(name)) { s.preview = null; s.highValueAskedTurn = null; }
     if (ok && ['add_to_cart', 'place_order', 'cancel_order'].includes(name)) emit({ type: 'cart', cart: this.commerce.viewCart(user) });
     return typeof result === 'string' ? result : JSON.stringify(result);

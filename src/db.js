@@ -70,6 +70,19 @@ export function openDb(path = process.env.DB_PATH || 'twiggy.db') {
       updated_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS orders_user ON orders(user_id, placed_at);
+    -- Group order: a share code that lets friends add to the host's cart (host's guardrails apply, only the host checks out).
+    CREATE TABLE IF NOT EXISTS groups (
+      code TEXT PRIMARY KEY,
+      owner_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+      created_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS group_adds (
+      code TEXT NOT NULL REFERENCES groups(code) ON DELETE CASCADE,
+      guest TEXT NOT NULL,
+      dish_id TEXT NOT NULL REFERENCES dishes(id),
+      qty INTEGER NOT NULL CHECK (qty BETWEEN 1 AND 10),
+      at INTEGER NOT NULL
+    );
   `);
   try { db.exec("ALTER TABLE previews ADD COLUMN high_value_asked_at INTEGER"); } catch {} // older DBs; fails harmlessly when present
   seed(db);
