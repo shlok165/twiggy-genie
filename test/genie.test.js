@@ -53,5 +53,16 @@ test('a mid-chat allergy blocks the order, and only a clean yes places it', asyn
     assert.match(result(once, 'place_order').result, /HIGH_VALUE/);
     const twice = await say('yes', [['place_order', { confirmation_id: 'x' }]], 'Order placed.');
     assert.ok(result(twice, 'place_order').ok);
+
+    // "swap it" replaces the only dish in one step, even when the model forgets `replaces` and a limit is set.
+    const [a, b, c] = commerce.dishesOf('R001').filter((d) => d.veg_type === 'veg' && !d.allergens.includes(dish.allergens[0]));
+    const limit = Math.max(a.price, b.price);
+    await say(`add ${a.name} under ₹${limit}`, [['add_to_cart', { dish_id: a.id }]], [['preview_order', {}]], 'Shall I place this order?');
+    const swapped = await say('swap it for something less spicy', [['add_to_cart', { dish_id: b.id }]], [['preview_order', {}]], 'Shall I place this order?');
+    assert.ok(result(swapped, 'add_to_cart').ok);
+    assert.deepEqual(swapped.at(-1).cart.items.map((i) => i.dish_id), [b.id]);
+    // Only the first add of the turn is the swap: a second dish is added next to it.
+    const both = await say('swap it for the first one and add another, budget 5000', [['add_to_cart', { dish_id: a.id }]], [['add_to_cart', { dish_id: c.id }]], [['preview_order', {}]], 'Shall I place this order?');
+    assert.deepEqual(both.at(-1).cart.items.map((i) => i.dish_id).sort(), [a.id, c.id].sort());
   } finally { server.close(); llm.close(); }
 });
