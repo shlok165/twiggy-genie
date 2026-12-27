@@ -181,13 +181,16 @@ export class Commerce {
   }
 
   // ---------- cart ----------
-  addToCart(user, { dish_id, quantity = 1, mode = 'add', replace_cart = false, ...extra }) {
+  addToCart(user, { dish_id, quantity, mode = 'add', replace_cart = false, replaces, ...extra }) {
+    const cart = this.cartRows(user);
+    // A swap is one step: the replaced dish leaves only if the new one is accepted, and only the new one counts towards the limit.
+    const old = replaces && cart.find((i) => i.dish_id === String(replaces).toUpperCase() && i.dish_id !== String(dish_id).toUpperCase());
+    quantity ??= old ? old.qty : 1;
     if (!Number.isInteger(quantity)) throw new GuardrailError('QTY', 'quantity must be a whole number');
     if (!['add', 'set'].includes(mode)) throw new GuardrailError('INVALID_INPUT', 'mode must be "add" or "set"');
     const d = this.dish(dish_id);
     if (!d) throw new GuardrailError('NOT_FOUND', `No dish ${dish_id}`);
     const r = this.restaurant(d.restaurant_id);
-    const cart = this.cartRows(user);
     const existing = cart.find((i) => i.dish_id === d.id);
     const qty = mode === 'set' ? quantity : (existing?.qty || 0) + quantity;
     if (qty <= 0) {
@@ -199,15 +202,17 @@ export class Commerce {
     if (reason) throw new GuardrailError('UNSAFE_DISH', `Blocked: ${d.name} ${reason}. Pick another dish.`);
     if (!this.isOpenNow(r)) throw new GuardrailError('CLOSED', `${r.name} is closed and cannot take orders.`);
     if (r.city.toLowerCase() !== user.city.toLowerCase()) throw new GuardrailError('OUT_OF_AREA', `${r.name} is in ${r.city}; you are in ${user.city}.`);
-    const other = cart.find((i) => i.restaurant_id !== r.id);
+    const other = cart.find((i) => i !== old && i.restaurant_id !== r.id);
     if (other) {
       if (!replace_cart) throw new GuardrailError('OTHER_RESTAURANT', `Cart has items from another restaurant. Ask the user, then retry with replace_cart=true to clear it.`);
       this.db.prepare('DELETE FROM cart_items WHERE user_id = ?').run(user.id);
     }
     if (extra.max_total) { // a total limit the user stated ("under ₹300") is a hard cap, not a hint
-      const base = other ? 0 : this.viewCart(user).total - (existing ? existing.qty * d.price : 0);
-      if (base + qty * d.price > extra.max_total) throw new GuardrailError('OVER_LIMIT', `That makes the cart ₹${base + qty * d.price}, above the user's ₹${extra.max_total} limit. If this dish replaces one already in the cart, first remove the old one (add_to_cart with mode "set", quantity 0), then add this again. Otherwise pick something cheaper or ask the user before going over.`);
+      const base = other ? 0 : this.viewCart(user).total - (existing ? existing.qty * d.price : 0) - (old ? old.qty * this.dish(old.dish_id).price : 0);
+      const swap = base && qty * d.price <= extra.max_total ? ` If it should replace a dish in the cart, call add_to_cart again with replaces set to that dish's id (${cart.filter((i) => i !== existing && i !== old).map((i) => i.dish_id).join(' or ')}).` : '';
+      if (base + qty * d.price > extra.max_total) throw new GuardrailError('OVER_LIMIT', `That makes the cart ₹${base + qty * d.price}, above the user's ₹${extra.max_total} limit.${swap} Pick something cheaper or ask the user before going over.`);
     }
+    if (old) this.db.prepare('DELETE FROM cart_items WHERE user_id = ? AND dish_id = ?').run(user.id, old.dish_id);
     this.db.prepare('INSERT INTO cart_items (user_id, dish_id, qty) VALUES (?,?,?) ON CONFLICT(user_id, dish_id) DO UPDATE SET qty = excluded.qty').run(user.id, d.id, qty);
     return this.viewCart(user);
   }
