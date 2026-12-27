@@ -87,6 +87,7 @@ export function buildMcpServer(commerce, user) {
     inputSchema: {
       dish_id: z.string(), quantity: z.number().int().min(0).max(50).optional().describe('Default 1'),
       mode: z.enum(['add', 'set']).optional().describe('Default add'),
+      replaces: z.string().optional().describe('For a swap: the dish_id already in the cart that this dish replaces. It is removed in the same step, so totals and limits are checked after the swap. Keeps its quantity unless you pass one.'),
       replace_cart: z.boolean().optional().describe('Clear a cart from another restaurant first. Only after the user agreed.'),
       ...Tighten,
     },
