@@ -21,6 +21,11 @@ test('allergen and diet guardrails block unsafe dishes in add_to_cart', () => {
   assert.equal(code(() => commerce.addToCart(veg, { dish_id: 'D0002', diet: 'nonveg' })), 'UNSAFE_DISH');
 });
 
+test('dairy and soy words map to allergen codes', () => {
+  assert.deepEqual(normalizeAllergens(['cheese', 'paneer', 'curd']), ['dairy']);
+  assert.deepEqual(normalizeAllergens(['soybeans']), ['soy']);
+});
+
 test('search never returns unsafe dishes and respects filters', () => {
   const u = user({ diet: 'jain', allergens: ['dairy'] });
   const r = commerce.searchRestaurants(u, { max_price: 300, max_eta_minutes: 45 });
@@ -240,6 +245,17 @@ test('a total limit stated in chat is a hard cap on add, preview and place', () 
   assert.equal(code(() => commerce.previewOrder(u, { max_total: 300 })), 'OVER_LIMIT');
   const p = commerce.previewOrder(u);
   assert.equal(code(() => commerce.placeOrder(u, { confirmation_id: p.confirmation_id, max_total: 300 })), 'OVER_LIMIT');
+  // A swap under the limit is one step: `replaces` takes the old dish out, keeps its quantity, and changes nothing when refused.
+  const s = user({ diet: 'veg' });
+  const [a, b] = commerce.dishesOf('R085').filter((d) => d.veg_type === 'veg' && d.price <= 300 && d.price > 150);
+  commerce.addToCart(s, { dish_id: a.id, max_total: 300 });
+  assert.throws(() => commerce.addToCart(s, { dish_id: b.id, max_total: 300 }), new RegExp(`replaces set to that dish's id \\(${a.id}\\)`));
+  const pricey = commerce.dishesOf('R085').find((d) => d.veg_type === 'veg' && d.price > 300);
+  assert.equal(code(() => commerce.addToCart(s, { dish_id: pricey.id, replaces: a.id, max_total: 300 })), 'OVER_LIMIT');
+  assert.deepEqual(commerce.viewCart(s).items.map((i) => i.dish_id), [a.id]);
+  assert.deepEqual(commerce.addToCart(s, { dish_id: b.id, replaces: a.id, max_total: 300 }).items.map((i) => i.dish_id), [b.id]);
+  commerce.addToCart(s, { dish_id: b.id, quantity: 2, mode: 'set' });
+  assert.deepEqual(commerce.addToCart(s, { dish_id: a.id, replaces: b.id }).items.map((i) => [i.dish_id, i.quantity]), [[a.id, 2]]);
 });
 
 test('an allergy stated after items were added blocks preview and place', () => {
