@@ -10,9 +10,9 @@ export const STATUSES = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 
 const ALIASES = {
   peanut: ['peanut', 'groundnut', 'nut'],
   tree_nut: ['tree nut', 'tree_nut', 'treenut', 'nut', 'cashew', 'almond', 'walnut', 'pistachio'],
-  dairy: ['dairy', 'milk', 'lactose'],
+  dairy: ['dairy', 'milk', 'lactose', 'cheese', 'paneer', 'curd', 'ghee', 'yogurt'],
   gluten: ['gluten', 'wheat'],
-  soy: ['soy', 'soya'],
+  soy: ['soy', 'soya', 'soybean'],
   egg: ['egg'],
   shellfish: ['shellfish', 'seafood', 'prawn', 'shrimp', 'crab', 'lobster'],
 };
@@ -206,7 +206,7 @@ export class Commerce {
     }
     if (extra.max_total) { // a total limit the user stated ("under ₹300") is a hard cap, not a hint
       const base = other ? 0 : this.viewCart(user).total - (existing ? existing.qty * d.price : 0);
-      if (base + qty * d.price > extra.max_total) throw new GuardrailError('OVER_LIMIT', `That makes the cart ₹${base + qty * d.price}, above the user's ₹${extra.max_total} limit. Pick something cheaper or ask the user before going over.`);
+      if (base + qty * d.price > extra.max_total) throw new GuardrailError('OVER_LIMIT', `That makes the cart ₹${base + qty * d.price}, above the user's ₹${extra.max_total} limit. If this dish replaces one already in the cart, first remove the old one (add_to_cart with mode "set", quantity 0), then add this again. Otherwise pick something cheaper or ask the user before going over.`);
     }
     this.db.prepare('INSERT INTO cart_items (user_id, dish_id, qty) VALUES (?,?,?) ON CONFLICT(user_id, dish_id) DO UPDATE SET qty = excluded.qty').run(user.id, d.id, qty);
     return this.viewCart(user);
